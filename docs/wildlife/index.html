@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wildlife encounters · Creature Rancher</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--pine:#123f33;--ink:#213c32;--muted:#496258;--edge:#dadfce;--paper:#f8f7ef;--accent:#b86723}
+body{background:var(--paper);color:var(--ink);margin:0;font:16px/1.55 system-ui,-apple-system,sans-serif}
+main,header,footer{width:min(1060px,91%);margin:auto}header,nav,.tabs{display:flex;flex-wrap:wrap;gap:12px;align-items:center}header{padding:25px 0;border-bottom:1px solid var(--edge);justify-content:space-between}
+header strong,h1,h2{font-family:Georgia,serif;color:var(--pine)}
+header strong{font-size:1.45rem}header a,.tabs a{border:1px solid #b8cfc1;text-decoration:none;border-radius:22px;padding:8px 16px;font-size:.86rem;font-weight:620}
+header a:first-child,.tabs a[aria-current=true]{background:var(--pine);border-color:var(--pine);color:#fff}a{color:#19604b;text-underline-offset:3px}
+a:hover{color:var(--accent)}.tabs{gap:7px;margin:12px 0}h1{font-size:clamp(2.35rem,6vw,4.15rem);margin:12px 0;line-height:1.04;letter-spacing:-.04em}h2{font-size:clamp(1.72rem,4vw,2.25rem);margin:0 0 15px;line-height:1.15;letter-spacing:-.025em}
+h3{font-size:1.12rem;margin:22px 0 7px}p{max-width:82ch;margin:8px 0 16px}.lead{font-size:1.16rem;color:var(--muted);max-width:65ch}.kicker{font-size:.74rem;font-weight:750;text-transform:uppercase;color:#935521;letter-spacing:.15em;margin:0 0 9px}
+section,footer{border-top:1px solid var(--edge);padding:34px 0}section:first-child{border:0}
+figure{margin:23px 0 0}img{width:100%;height:auto;display:block;border-radius:13px}figcaption,small{font-size:.89rem;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 32px}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);margin:23px 0 0;border-radius:13px;padding:16px 20px;background:var(--pine);color:#fbf8ea;gap:14px}
+.strip strong{display:block;font:1.8rem Georgia;color:#ffe3a0}.strip div{font-size:.85rem}
+.table{overflow:auto;margin:12px 0 18px}
+table{border-collapse:collapse;width:100%;font-size:.94rem;text-align:left;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--edge);padding:10px 9px;vertical-align:top}th{background:#e4ecdf;color:#2b5542;font-size:.81rem;white-space:nowrap}
+tr td:first-child{font-weight:600}td.num,th.num{text-align:right}.bar{background:linear-gradient(90deg,#dcead6 var(--p),transparent var(--p))}
+code,kbd,pre{font: .87em/1.55 ui-monospace,SFMono-Regular,monospace}code{overflow-wrap:anywhere}kbd{display:inline-block;background:#fffdf4;padding:0 6px;border:1px solid #bec8af;border-bottom-width:2px;border-radius:5px}
+pre{border-radius:10px;overflow:auto;background:#153e33;color:#f8efcf;padding:16px}
+li{margin:7px 0}ul,ol{padding-left:1.4em}details{margin:14px 0;border:1px solid var(--edge);border-radius:10px;padding:14px 18px}summary{font-weight:650;cursor:pointer}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.strip{grid-template-columns:repeat(2,1fr)}.tabs a{padding:6px 10px}.table{font-size:.88rem}td,th{padding:8px 7px}section{padding:24px 0}}
+</style>
+</head>
+<body>
+<header><strong>Creature Rancher</strong><nav><a href="../../babylon/">Play Greenleaf</a><a href="../../babylon/dist/lab.html">Open wildlife lab</a></nav></header>
+<main>
+<section>
+<p class="kicker">Greenleaf Forest &nbsp; / &nbsp; Babylon.js implementation report</p>
+<h1>Wildlife encounters</h1>
+<p class="lead">Two Leafbuns can be different sizes, wear different coats and react differently to the same approach. Befriend one and it keeps its identity through recall and reload.</p>
+<figure>
+<a id="full" href="golden.png"><img id="scene" src="golden.png" width="1280" height="720" alt="Giant Golden and ordinary green Leafbun at the trail fork"></a>
+<nav class="tabs" aria-label="Gameplay screenshots">
+<a href="golden.png" aria-current="true" data-caption="Giant Golden and Normal Leafbun share their model geometry. This pair was posed in the lab for comparison.">Golden pair</a>
+<a href="ordinary.png" data-caption="The standard game at the trail fork with the repeatable comparison seed.">Forest Trail</a>
+<a href="moonlight.png" data-caption="Tiny Moonlight Leafbun in the Hidden Clearing. The lab simulates nighttime for encounter rules only. Lighting stays unchanged.">Moonlight</a>
+<a href="collection.png" data-caption="After befriending the Giant Golden Leafbun, its collection entry shows the separate rarity layers and active status.">Collection</a>
+<a href="lab.png" data-caption="The local developer panel shows the selected encounter and a sample of 10,000 independent coat rolls.">Lab controls</a>
+</nav>
+<figcaption aria-live="polite">Giant Golden and Normal Leafbun share their model geometry. This pair was posed in the lab for comparison.</figcaption>
+</figure>
+<div class="strip"><div><strong>4</strong>Existing habitats</div><div><strong>22</strong>Wild creatures at capacity</div><div><strong>6</strong>Leafbun coats</div><div><strong>52 / 52</strong>Automated tests passed</div></div>
+</section>
+<section>
+<p class="kicker">01 &nbsp; / &nbsp; Playtest</p>
+<h2>Meet a Leafbun</h2>
+<div class="grid"><div><h3>In the forest</h3>
+<p>Press <kbd>Z</kbd> to walk softly and <kbd>V</kbd> to observe. Give it room to relax. Hold berries with <kbd>1</kbd>, offer with <kbd>E</kbd> or leave one with <kbd>T</kbd> and step away. Press <kbd>X</kbd> for empty hands and <kbd>F</kbd> to pet when it trusts you. Use <kbd>B</kbd> once it is ready. Open <kbd>C</kbd> to choose or recall a companion.</p>
+<p>Barkhorn and Pebbletoad still have their snack menu on <kbd>E</kbd>. All three species respond to stress and personal space. Coat rarity has no influence on consent or trust.</p></div>
+<div><h3>In the local lab</h3>
+<p>Click <b>Wildlife lab</b> or press <kbd>F8</kbd>. Choose Hidden Clearing, night, Leafbun and Moonlight. Choose a size and personality, then <b>Visit zone</b> and <b>Stage nearby</b>. Close the panel to resume keyboard play. The <b>10k rolls</b> button uses an independent seed.</p>
+<p>Inspect a wild creature or active partner for identity, origin, time, eligibility and emotional state. The backquote key shows detailed behaviour. A full zone can exchange an unprotected resident. Move or wait if there is no safe space.</p></div></div>
+</section>
+<section>
+<p class="kicker">02 &nbsp; / &nbsp; Repository and simulation</p>
+<h2>How the forest fills</h2>
+<p>The Babylon.js 9.40 experiment uses TypeScript, esbuild and WebGL 2. It already shared species, quest and bond data with the separate Three.js game. Its forest had three introductory placements and 19 global random encounters. The old replacement queue ran after taming. Wild creatures lacked permanent collectible identities, and the Babylon collection lived in memory.</p>
+<p>The new registry extends those forest species with habitat, model, material, animation, food, personality, condition and taming data. The simulation runs independently of Babylon. A manager assigns one active ID or one replacement deadline to each of 22 slots. It filters species by location, conditions, available coats and population limits, then selects by positive weight. A valid point gets one permanent identity and one emotional state.</p>
+<div class="table"><table><thead><tr><th>Zone</th><th>Center x, z</th><th>Radius</th><th>Cap</th><th>Retry</th><th>Refill delay</th><th>Effective weights L / B / P</th></tr></thead>
+<tbody>
+<tr><td>Forest Trail</td><td>6, 10</td><td>20 m</td><td>5</td><td>4 s</td><td>24 s</td><td>72 / — / 24.5</td></tr>
+<tr><td>Western Grove</td><td>−30, 16</td><td>22 m</td><td>6</td><td>6 s</td><td>33 s</td><td>45 / 28 / 28</td></tr>
+<tr><td>Pine Ridge</td><td>33, −30</td><td>29 m</td><td>6</td><td>7 s</td><td>37 s</td><td>27 / 30 / 47.25</td></tr>
+<tr><td>Hidden Clearing</td><td>−39, −38</td><td>22 m</td><td>5</td><td>8 s</td><td>48 s</td><td>60.75 / 14 / 22.75</td></tr>
+</tbody></table></div>
+<small>L, B and P refer to Leafbun, Barkhorn and Pebbletoad. Each value equals the base species weight times its local multiplier. Only eligible entries contribute to the denominator.</small>
+<div class="grid"><div>
+<h3>Placement</h3>
+<p>The three original introductory species keep their starting positions and roll individual attributes. These staged placements and lab encounters allow 3 m of player clearance and 2 m separation. Other placements keep 12 m from players and 4.2 m from residents and their homes.</p>
+<p>Each attempt checks the zone, forest boundary, four slope samples, scaled collision clearance, crops, Kai and companions. A replacement also avoids the forward camera cone within 46 m. A failed search stops at 64 points and retries after the zone interval.</p>
+</div><div>
+<h3>Retirement and protection</h3>
+<p>The manager checks twice per simulated second. Lifetimes are staggered from 255 to under 360 seconds. A resident can also depart after 105 seconds beyond 62 m from all players. Unusual coats, rare sizes, rare traits or Rare and higher species double both durations once.</p>
+<p>Nearby observers within 11 m have up to 120 extra seconds after expiry. Interactions reserve the creature for 12 seconds and protect it for 24. Modal panels pause simulation. Release schedules just one replacement. The next resident rolls afresh.</p>
+</div></div>
+</section>
+<section>
+<p class="kicker">03 &nbsp; / &nbsp; Provisional balance</p>
+<h2>What makes an individual</h2>
+<p>Species, coat, size, personality and extra trait each have a separate roll. The rank palette supports Common, Uncommon, Rare, Epic, Legendary and Mythical. Only existing forest species are eligible. No global rarity quota is imposed.</p>
+<div class="table"><table><thead><tr><th>Species</th><th>Rank</th><th>Weight / cap</th><th>Scale</th><th>Personality weights in %</th></tr></thead><tbody>
+<tr><td>Leafbun</td><td>Common</td><td>45 / 14</td><td>0.75–1.30</td><td>Timid 36, Curious 28, Playful 12, Affectionate 10, Independent 7, Proud 2, Adventurous 5</td></tr>
+<tr><td>Barkhorn</td><td>Uncommon</td><td>20 / 6</td><td>0.92–1.08</td><td>Proud 26, Independent 24, Adventurous 20, Timid 15, Curious 15</td></tr>
+<tr><td>Pebbletoad</td><td>Common</td><td>35 / 12</td><td>0.80–1.24</td><td>Curious 26, Playful 24, Affectionate 20, Independent 20, Timid 10</td></tr>
+</tbody></table></div>
+<div class="grid"><div>
+<h3>Coats and conditions</h3>
+<p>Daytime Leafbun weights are Normal 95 (Common), Golden 2 and Albino 1.5 (Rare), Shadow 1 and Blossom 0.5 (Epic). Legendary Moonlight adds 3 only in Greenleaf’s Hidden Clearing at night. That makes its chance 3 in 103 among eligible Leafbuns. Other species retain their normal coats.</p>
+<p>All specified condition fields must match. The injectable context supports time, weather, season, events, environmental features, lures and milestones. The game supplies daytime. Night is simulated in the lab only, and changing it leaves existing residents intact.</p>
+</div><div>
+<h3>Scale, temperament and traits</h3>
+<p>Tiny, Small, Normal, Large and Giant have weights 2, 18, 60, 18 and 2. Leafbun scales are 0.75, 0.90, 1, 1.12 and 1.30. The other rigs use narrower ranges. Scale affects clearance, reach, the petting pose, following distance and rider height.</p>
+<p>Personality affects sensitivity, personal space, trust, curiosity and social cooldowns. Each creature gets at most one extra trait. Energetic (14%) increases strolling speed by 12%. Calm (11%) increases stress recovery by 18%. Observant (5%) extends awareness by 2 m. The remaining 70% have no extra trait.</p>
+</div></div>
+<h3>Weighted selection check</h3>
+<p>Seed 51331 drove six batches of 100,000 selections. Each row passed a six-standard-deviation tolerance with two counts of rounding allowance. No ineligible result appeared. The trail sample assumes free capacity. Actual forest populations also reflect introductory placements, caps, terrain and dwell times.</p>
+<a href="distribution.json">Download distribution data</a>
+
+<div class="grid"><div><h3>Daytime coats</h3><table><thead><tr><th>Outcome</th><th class="num">Expected</th><th class="num">Observed</th></tr></thead><tbody><tr><td>Normal</td><td class="num">95%</td><td class="bar num" style="--p:95.075%">95.075%</td></tr>
+<tr><td>Golden</td><td class="num">2%</td><td class="bar num" style="--p:1.962%">1.962%</td></tr>
+<tr><td>Albino</td><td class="num">1.5%</td><td class="bar num" style="--p:1.489%">1.489%</td></tr>
+<tr><td>Shadow</td><td class="num">1%</td><td class="bar num" style="--p:0.998%">0.998%</td></tr>
+<tr><td>Blossom</td><td class="num">0.5%</td><td class="bar num" style="--p:0.476%">0.476%</td></tr></tbody></table></div><div><h3>Hidden Clearing at night</h3><table><thead><tr><th>Outcome</th><th class="num">Expected</th><th class="num">Observed</th></tr></thead><tbody><tr><td>Normal</td><td class="num">92.233%</td><td class="bar num" style="--p:92.239%">92.239%</td></tr>
+<tr><td>Golden</td><td class="num">1.9417%</td><td class="bar num" style="--p:1.912%">1.912%</td></tr>
+<tr><td>Albino</td><td class="num">1.4563%</td><td class="bar num" style="--p:1.495%">1.495%</td></tr>
+<tr><td>Shadow</td><td class="num">0.9709%</td><td class="bar num" style="--p:0.994%">0.994%</td></tr>
+<tr><td>Blossom</td><td class="num">0.4854%</td><td class="bar num" style="--p:0.468%">0.468%</td></tr>
+<tr><td>Moonlight</td><td class="num">2.9126%</td><td class="bar num" style="--p:2.892%">2.892%</td></tr></tbody></table></div><div><h3>Forest Trail species</h3><table><thead><tr><th>Outcome</th><th class="num">Expected</th><th class="num">Observed</th></tr></thead><tbody><tr><td>Leafbun</td><td class="num">74.6114%</td><td class="bar num" style="--p:74.607%">74.607%</td></tr>
+<tr><td>Pebbletoad</td><td class="num">25.3886%</td><td class="bar num" style="--p:25.393%">25.393%</td></tr></tbody></table></div><div><h3>Sizes</h3><table><thead><tr><th>Outcome</th><th class="num">Expected</th><th class="num">Observed</th></tr></thead><tbody><tr><td>Tiny</td><td class="num">2%</td><td class="bar num" style="--p:2.027%">2.027%</td></tr>
+<tr><td>Small</td><td class="num">18%</td><td class="bar num" style="--p:17.935%">17.935%</td></tr>
+<tr><td>Normal</td><td class="num">60%</td><td class="bar num" style="--p:59.913%">59.913%</td></tr>
+<tr><td>Large</td><td class="num">18%</td><td class="bar num" style="--p:18.093%">18.093%</td></tr>
+<tr><td>Giant</td><td class="num">2%</td><td class="bar num" style="--p:2.032%">2.032%</td></tr></tbody></table></div><div><h3>Leafbun personalities</h3><table><thead><tr><th>Outcome</th><th class="num">Expected</th><th class="num">Observed</th></tr></thead><tbody><tr><td>Timid</td><td class="num">36%</td><td class="bar num" style="--p:35.994%">35.994%</td></tr>
+<tr><td>Curious</td><td class="num">28%</td><td class="bar num" style="--p:27.918%">27.918%</td></tr>
+<tr><td>Playful</td><td class="num">12%</td><td class="bar num" style="--p:11.884%">11.884%</td></tr>
+<tr><td>Affectionate</td><td class="num">10%</td><td class="bar num" style="--p:10.05%">10.050%</td></tr>
+<tr><td>Independent</td><td class="num">7%</td><td class="bar num" style="--p:7.035%">7.035%</td></tr>
+<tr><td>Proud</td><td class="num">2%</td><td class="bar num" style="--p:2.006%">2.006%</td></tr>
+<tr><td>Adventurous</td><td class="num">5%</td><td class="bar num" style="--p:5.113%">5.113%</td></tr></tbody></table></div><div><h3>Extra traits</h3><table><thead><tr><th>Outcome</th><th class="num">Expected</th><th class="num">Observed</th></tr></thead><tbody><tr><td>None</td><td class="num">70%</td><td class="bar num" style="--p:70.195%">70.195%</td></tr>
+<tr><td>Energetic</td><td class="num">14%</td><td class="bar num" style="--p:13.785%">13.785%</td></tr>
+<tr><td>Calm</td><td class="num">11%</td><td class="bar num" style="--p:10.949%">10.949%</td></tr>
+<tr><td>Observant</td><td class="num">5%</td><td class="bar num" style="--p:5.071%">5.071%</td></tr></tbody></table></div></div></section>
+<section>
+<p class="kicker">04 &nbsp; / &nbsp; Taming and collection</p>
+<h2>One identity, from encounter to companion</h2>
+<p>A session UUID and sequence number distinguish individuals. Each record includes the species, independent ranks, coat, scale, personality, trait, spawn position, region, conditions and timestamp. The simulation updates each wild creature’s safety, stress, hunger and per-player trust. Leafbun uses hand feeding and consent. The original snack values and refusal chances still apply to the other species.</p>
+<p>Successful taming releases the wild slot once and transfers the same identity into a single owned record with emotional snapshot, owner, acquisition time and bond. Repeated claims and claims during another player's reservation are rejected. Partners use the existing bond and follow behaviour. The emotional snapshot records the moment of taming. The collection displays its own short number and can sort by date, species or appearance when there are multiple entries.</p>
+<h3>What survives reload</h3>
+<p>Owned creatures, bond progress and active companion are stored per browser origin under <code>greenleaf.babylon.companions.v1</code>. The loader checks version, IDs, eligibility, scale and trait data. If a save is invalid, unavailable or changed in another tab, the game keeps the session playable and avoids overwriting the stored data. Wild populations regenerate after page reload. Backpack, quests, gear and other progress remain session-only. The original Three.js save is untouched.</p>
+<h3>Journal and multiplayer handoff</h3>
+<p>The <code>greenleaf-discovery</code> event carries a copied identity on first proximity within 10 m of a resident and on collection. Future journal code can group by species or coat and look up habitats in the registry. No journal history is stored yet.</p>
+<p>The simulation accepts an injected random source, session, clock, environment, interaction check and discovery callback. Other player positions participate in spawn clearance and emotion updates. A 12-second claim protects an active interaction. Client saves and rolls are local test data. Shared worlds need a server to assign IDs, own the random source and population, filter private encounters, validate taming and commit each claim atomically. Never grant multiplayer inventory from this browser store.</p>
+</section>
+<section>
+<p class="kicker">05 &nbsp; / &nbsp; Verification</p>
+<h2>What passed</h2>
+<p>Strict TypeScript, both esbuild targets, all 52 Node tests and both Playwright runs passed. The project has no lint script. The existing comparison run retained map parity across 2,809 terrain samples, 221 colliders, 24 forage locations and 22 starting residents. Movement, jump, camera, Kai, gate, gathering, mount and graphics checks passed.</p>
+<div class="table"><table><thead><tr><th>Scenarios</th><th>Evidence</th></tr></thead><tbody>
+<tr><td>A · B</td><td>60 seeded initial populations filled 22 slots apiece. Position, species and zone caps, unique identities and spacing passed.</td></tr>
+<tr><td>C · D</td><td>Day and night pools were sampled separately. Browser inspection verified distinct materials and shared mesh geometry on the Golden and Normal pair. All six Leafbun materials rendered.</td></tr>
+<tr><td>E · F</td><td>Tiny, Normal and Giant checked for movement, ground contact, clearance and reach. Timid and Curious produced different personal space and feeding trust. The Observant trait extended awareness.</td></tr>
+<tr><td>G</td><td>Moonlight was excluded in daylight, the wrong zone and the wrong region. At simulated night the lab staged a Tiny Moonlight Leafbun. Existing residents retained their identities.</td></tr>
+<tr><td>H · I</td><td>A seeded Giant Golden Leafbun starting at trust 10 joined after 54 simulated seconds, three berries and two pets. A second test checked repeated claims. Browser input tests used staged proximity and trust to exercise the final interaction steps.</td></tr>
+<tr><td>J · K</td><td>The collection showed Golden, Giant, Curious, Common species, Rare coat, Forest Trail and partner status. Recall and reactivation retained the same identity.</td></tr>
+<tr><td>L · M</td><td>Protected feeding, observation timeout, reservation contention, double release, replacement delay, camera clearance and repeated population checks passed.</td></tr>
+<tr><td>N</td><td>A non-lab simulation saved a tamed rare creature. The browser loaded that record, recalled, reselected and reloaded it. All permanent fields matched. A stale tab refused to overwrite a newer save.</td></tr>
+<tr><td>O</td><td>600,000 selections across six independent test categories passed. See the expected and observed tables above.</td></tr>
+<tr><td>P</td><td>The separate loopback lab tags the entire population, suppresses discovery events and has no save adapter. Lab capture wrote no storage. Production rejected lab records and did not expose the panel through F8 or the debug query.</td></tr>
+</tbody></table></div>
+<h3>Browser performance</h3>
+
+<p>Headless Chromium 153.0.8010.12 on macOS with an Apple M4 and WebGL 2 via ANGLE Metal. The 1280 × 720 test used the comparison seed at the opening view, 60 warmup frames, 180 measured intervals per preset and 62 separate GPU timer samples each. This short run does not establish mobile, integrated GPU or long-session performance.</p>
+<div class="table"><table><thead><tr><th>Preset</th><th>Mean FPS</th><th>Frame median</th><th>Frame P95</th><th>GPU median</th><th>Draws</th><th>Triangles</th><th>Textures</th></tr></thead><tbody><tr><td>High</td><td>60</td><td>16.7 ms</td><td>16.8 ms</td><td>8.671 ms</td><td>247</td><td>573,802</td><td>3</td></tr>
+<tr><td>Medium</td><td>60</td><td>16.7 ms</td><td>16.8 ms</td><td>8.822 ms</td><td>219</td><td>455,366</td><td>3</td></tr>
+<tr><td>Low</td><td>60</td><td>16.7 ms</td><td>16.8 ms</td><td>5.775 ms</td><td>116</td><td>294,024</td><td>1</td></tr></tbody></table></div>
+<p>One mesh template per species shares geometry across actors. Five alternate materials recolour the existing Leafbun vertex colours. Distant actors skip pose updates beyond 62 m on High and Medium or 37 m on Low. Perception already runs less frequently at distance. A 6,000-step Node check with 22 minds averaged 2.2 thoughts per second each and 0.0191 ms per simulation update.</p>
+<p>Ten recall cycles ended at the same 610 meshes, 46 transform nodes, 18 materials and two scene textures. All six controlled replacements at a second pose returned the same counts as one another. The table uses engine texture-cache counts. Long-term heap growth remains unmeasured.</p>
+<a href="performance.json">Open measured browser data</a>
+</section>
+<section>
+<p class="kicker">06 &nbsp; / &nbsp; Implementation notes</p>
+<h2>Reproduce the checks</h2>
+<p>From the repository root, use an installed Node environment and the project dependencies. The browser tests need Playwright Chromium or an executable specified by <code>CHROMIUM_PATH</code>.</p>
+<pre>cd babylon
+npm run build
+npm run build:lab
+REPORT_WILDLIFE=1 npm test
+npm run test:wildlife
+npm start</pre>
+<p>Open <a href="../../babylon/">the game</a> and <a href="../../babylon/dist/lab.html">the lab</a> on port 4173. For live lab edits use <code>npm run lab</code> on port 4181. To check the existing comparison without replacing its images, point <code>CAPTURE_DIR</code> at an empty directory and run <code>node tests/browser.mjs --quick</code>.</p>
+<details><summary>Changed and added files</summary>
+<ul>
+<li>New simulation and storage modules in <code>babylon/src/</code> include <code>species.ts</code>, <code>wildlife.ts</code> and <code>collection.ts</code>. The development panel lives in <code>lab.ts</code>.</li>
+<li>Updated <code>play.ts</code>, <code>mind.ts</code>, <code>temperament.ts</code> and <code>instinct.ts</code> for registration, emotion updates, movement, interactions and ownership.</li>
+<li>Updated <code>actors.ts</code>, <code>light.ts</code>, <code>main.ts</code> and <code>hud.ts</code> for rendering, storage hookup, collection and observation.</li>
+<li>Updated <code>babylon/build.mjs</code> and <code>babylon/package.json</code> for separate lab output and tests. Generated bundles and the lab page live in <code>babylon/dist/</code>.</li>
+<li>New <code>babylon/tests/wildlife.test.mjs</code>, <code>wildlife-browser.mjs</code> and shared <code>render-metrics.mjs</code>. Updated <code>browser.mjs</code> for shared measurements and optional output location. The <code>inventory.test.mjs</code> fixture now registers its wild toad before the ownership check.</li>
+<li><code>docs/wildlife/</code> contains this report, <code>distribution.json</code>, <code>performance.json</code> and five browser captures named ordinary, golden, moonlight, collection and lab.</li>
+</ul></details>
+<h3>Next review</h3>
+<p>All six coats use existing geometry and shader palettes. No new models or texture files were required. Barkhorn and Pebbletoad have one coat each. No Rare-ranked forest species, live day cycle, weather, full journal or multiplayer service was added.</p>
+<p>Playtest the current forest on lower-powered devices and track how often players notice a variation, how long they approach it and whether a departure interrupts them. Tune those results before committing to rare odds or moving ownership to a server.</p>
+</section></main>
+<footer><a href="#">Back to top</a> &nbsp; · &nbsp; <a href="../../babylon/">Play Greenleaf Forest</a></footer>
+<script>
+const links=document.querySelectorAll('.tabs a')
+for(const link of links)link.addEventListener('click',event=>{
+ if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return
+ event.preventDefault()
+ for(const a of links)a.setAttribute('aria-current',String(a===link))
+ document.querySelector('#scene').src=link.href
+ document.querySelector('#full').href=link.href
+ document.querySelector('#scene').alt=link.dataset.caption
+ document.querySelector('figcaption').textContent=link.dataset.caption
+})
+</script>
+</body></html>

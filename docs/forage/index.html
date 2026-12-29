@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Foraging in Greenleaf · Creature Rancher</title>
+<style>
+body{background:#faf8ee;color:#244238;font:16px/1.58 system-ui;margin:0 auto;padding:4vw;max-width:980px}
+header,nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #ccdacf;padding-bottom:1em}
+a{color:#175943}nav a,button{background:#e1ecdb;color:#154435;border-radius:22px;text-decoration:none;padding:9px 15px;font:600 14px system-ui;cursor:pointer;border:0}
+nav a:first-child,button[aria-pressed=true]{background:#134836;color:white}
+h1,h2{font: bold clamp(32px,5vw,52px)/1.1 Georgia;color:#123d32;letter-spacing:-.03em;margin-bottom:12px}h2{font-size:29px;border-top:1px solid #d2ddca;padding-top:30px;margin-top:36px}
+h3{font-size:18px;margin-bottom:0}p{max-width:82ch;margin:8px 0 16px}img{width:100%;height:auto;border-radius:14px;display:block;margin:22px 0 14px}
+small{color:#425e50}table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;border-bottom:1px solid #d4dfd1;padding:8px}th{background:#e1ecdb}section{overflow:auto}code{overflow-wrap:anywhere}kbd{font-weight:bold;padding:2px 6px;border:1px solid #adc4b0;border-radius:5px}
+</style></head><body>
+<header><b>Creature Rancher &nbsp; / &nbsp; Greenleaf Forest</b><nav><a href="../../babylon/">Play</a><a href="../../babylon/dist/lab.html">Wildlife lab</a></nav></header>
+<h1>Foraging in Greenleaf</h1>
+<p>Gather eleven foods at 65 sites. Find apples on low branches, look for honey near the oaks and explore the western hollow for Golden Fruit. Three plants open only during simulated night.</p>
+<a id="full" href="apple.png"><img id="photo" src="apple.png" width="1280" height="720" alt="Apples before harvest"></a>
+<nav id="gallery"><button data-file="apple" aria-pressed="true">Apples</button><button data-file="harvested">After harvest</button><button data-file="golden">Golden Fruit</button><button data-file="night">Moonberry · night</button><button data-file="glow">Glowshroom · night</button></nav>
+<p><small>Live WebGL captures from the development lab. Select a view, then open the image for full resolution.</small></p>
+<h2>Try a harvest</h2>
+<p>Open the lab above and press <kbd>F8</kbd>. Select night under Simulate, choose Moonberry under Forage and click <b>Visit resource</b>. Close the panel with F8 and press <kbd>E</kbd>. The leaves stay behind. Switch to day and back to verify that the fruit stays depleted.</p>
+<p>Open <kbd>I</kbd> to equip a food or assign it to a hotbar slot. Approach softly with <kbd>Z</kbd>. Use <kbd>E</kbd> for an offer or <kbd>T</kbd> to leave food and step back. Empty your hands with <kbd>X</kbd>, pet with <kbd>F</kbd> when welcome and befriend with <kbd>B</kbd>. Testing in the lab leaves the saved collection untouched.</p>
+<h2>Resources and placement</h2>
+<p>The existing TypeScript Babylon.js scene had 24 berry and root sites, apple windfalls, eight hotbar slots and a 24-slot pack. It already supported hand and ground feeding, a snack menu for the other species, emotional state and local companion saves. There was no running day cycle or gathering animation. The Three.js game and original item IDs remain intact.</p>
+<section><table><thead><tr><th>Food</th><th>Rank</th><th>Location</th><th>Sites</th><th>Yield</th><th>Regrowth</th></tr></thead><tbody>
+<tr><td>Sweet Berry · F001</td><td>Common</td><td>Existing bushes</td><td>16</td><td>2–5</td><td>120 s</td></tr>
+<tr><td>Crunch Root · F002</td><td>Common</td><td>Existing carrot patches</td><td>8</td><td>1–3</td><td>180 s</td></tr>
+<tr><td>Apple</td><td>Common</td><td>Oaks</td><td>7</td><td>1–4</td><td>180 s</td></tr>
+<tr><td>Forest Mushroom</td><td>Common</td><td>Tree bases</td><td>9</td><td>1–3</td><td>180 s</td></tr>
+<tr><td>Wild Honey</td><td>Uncommon</td><td>Oaks</td><td>4</td><td>1–2</td><td>300 s</td></tr>
+<tr><td>Glowshroom</td><td>Uncommon</td><td>Shade · night</td><td>6</td><td>1–3</td><td>300 s</td></tr>
+<tr><td>Shadowberry</td><td>Rare</td><td>Shade</td><td>4</td><td>1–2</td><td>480 s</td></tr>
+<tr><td>Moonberry</td><td>Rare</td><td>Western clearing · night</td><td>4</td><td>1–2</td><td>480 s</td></tr>
+<tr><td>Golden Fruit</td><td>Rare</td><td>Hidden Clearing</td><td>2</td><td>1</td><td>600 s</td></tr>
+<tr><td>Spirit Blossom</td><td>Rare</td><td>Pine Ridge</td><td>3</td><td>1–2</td><td>600 s</td></tr>
+<tr><td>Moonblossom</td><td>Rare</td><td>Hidden Clearing · night</td><td>2</td><td>1</td><td>600 s</td></tr>
+</tbody></table></section>
+<p>Seed 977 sets the new sites. Weights determine placement order within fixed caps. Clearance checks nudge obstructed legacy sites. New sites check tree or clearing anchors, distance, slope and spacing. The original Leafbun partner bonus adds one berry or carrot beyond the base roll. Distance is 2.6 m. A full pack leaves the site intact. Partial overflow drops beside it. Menus pause simulation time and phase changes preserve deadlines.</p>
+<p>The renderer shares food models across hand, ground and resource views. Leaves and tree branches remain when picked. New SVG icons, mushroom caps, honeycomb, petals and fruit use the existing art style. Emissive details use the existing magic shader. Golden pollen animates within 14 m. No external assets are required.</p>
+<h2>Preferences and taming</h2>
+<p>Individual taste takes priority over the coat, then species, then Neutral. One in five new Leafbuns swaps the two top foods. The choice is part of the saved identity. Older saves default to the coat profile. The backpack shows the most recent discovered response for each food.</p>
+<section><table><tr><th>Leafbun</th><th>Usual favourite</th><th>Loved alternative</th></tr>
+<tr><td>Normal</td><td>Sweet Berry</td><td>Crunch Root</td></tr><tr><td>Golden</td><td>Golden Fruit</td><td>Wild Honey</td></tr><tr><td>Albino</td><td>Crunch Root</td><td>Apple</td></tr><tr><td>Shadow</td><td>Shadowberry</td><td>Glowshroom</td></tr><tr><td>Moonlight</td><td>Moonberry</td><td>Sweet Berry</td></tr><tr><td>Blossom</td><td>Spirit Blossom</td><td>Apple</td></tr>
+</table></section>
+<p>Ordinary berries and roots remain usable across coats. Barkhorn favours berries and loves apples. Pebbletoad favours roots and berries and loves mushrooms. Preference replaces the base meal once. Favourite, Loved, Liked and Neutral grant 15, 10, 6 and 2 base trust, restore 30, 25, 20 and 15 hunger, and add 15, 10, 5 and 0 percentage points respectively. Disliked and Refused foods are declined without consumption. The configured five hunger for Disliked is unused.</p>
+<p>Hand and ground rewards account for personality and fatigue. Ground trust is scaled to 60% and credited to the depositor. Scent range is 6 m plus seven times lure strength. Fear still takes priority. Fullness blocks food at 20 hunger or below. Offers and ground meals have a six-second cooldown. The snack menu keeps its original favourite-food trust values and permits consecutive portions until full. Owned companions retain voluntary bond feeding.</p>
+<p>After eligibility checks, Leafbun, Barkhorn and Pebbletoad start at 73%, 69% and 75%. Add 1.2 points per trust above threshold, 0.35 per safety above 50 and the most recent accepted bonus. Subtract 0.45 per stress point. Clamp to 0–100%. The bonus expires after 45 seconds or one valid attempt. The next eligible attempt succeeds at ten extra trust or after two failures. Retries wait six simulated seconds and cost no extra food. Coat rarity never enters the formula.</p>
+<h2>Verification</h2>
+<p>59 Node tests passed, along with strict TypeScript and both builds. The browser checked all eleven held meshes on the tamer’s palm, movement, visible apple depletion and a nighttime harvest. The seeded Golden Leafbun interaction took 171 simulated seconds, four berries and three pets.</p>
+<ul>
+<li><b>A</b> Site limits, stable keys, clearance, harvest bounds, full pack, overflow, repeat blocking, shared and individual regeneration.</li>
+<li><b>B</b> Registry icons, equip, switch, drop and final-stack cleanup.</li>
+<li><b>C</b> Day exclusion and simulated night eligibility for all three plants, with deadlines preserved.</li>
+<li><b>D</b> Six coat pairs, alternate preferences, fear, fullness, declined food, consumption and ground ownership.</li>
+<li><b>E</b> Equipment and cancellation, expiry, single-use bonuses, retry costs, eventual success, recall and identity preservation.</li>
+</ul>
+<section><table><tr><th>High · 1280 × 720</th><th>FPS</th><th>P95 frame</th><th>Median GPU</th><th>Draws</th><th>Triangles</th></tr>
+<tr><td>Day</td><td>60</td><td>16.8 ms</td><td>7.793 ms</td><td>268</td><td>568,322</td></tr>
+<tr><td>Simulated night</td><td>60</td><td>16.7 ms</td><td>8.225 ms</td><td>286</td><td>571,814</td></tr></table></section>
+<p>Headless Chromium on Apple M4 via ANGLE Metal, 22 wild creatures, 180 frames and 62 GPU samples per phase. Five and eleven new resource meshes were active in the sampled views. These short desktop results do not predict mobile performance. <a href="performance.json">Raw measurements</a></p>
+<h2>Integration notes</h2>
+<p>New modules in <code>babylon/src</code> include <code>resources.ts</code> and <code>diet.ts</code>. Updated modules include items, wares, meadow, light, main, lab, play, mind, instinct, temperament, species, wildlife, collection, pack and hud. Also updated <code>index.html</code>, <code>package.json</code> and the forest, inventory, comparison and wildlife browser tests. New coverage lives in <code>tests/food.test.mjs</code> and <code>tests/forage-browser.mjs</code>. This directory contains the report, data and five captures.</p>
+<p>From <code>babylon</code> run <code>npm test</code> and <code>npm run test:food</code> with Playwright Chromium or a configured <code>CHROMIUM_PATH</code>. Run <code>npm start</code> after building both entries. No lint script is configured.</p>
+<p>The lab simulates phase and a cool lighting tint. Normal play remains daytime. No continuous clock, weather or event scheduler exists. The browser emits <code>greenleaf-forage</code> events for resource interactions and food outcomes. The pack, discovery hints and harvest timers last for the session. The forest is the only playable Babylon map. Reloading restores owned creatures but starts a new forest session.</p>
+<p>For the next review, time how long players spend locating foods and waiting for hunger to return. Before multiplayer, move site state, inventory, eligibility, rewards, individual preferences and taming rolls to an authoritative server with atomic claims. Local saves cannot establish multiplayer ownership.</p>
+<script>
+for(const button of document.querySelectorAll('button')) button.onclick=()=>{
+ for(const b of document.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b===button))
+ const src=button.dataset.file+'.png'
+ document.querySelector('#photo').src=src
+ document.querySelector('#photo').alt=button.textContent
+ document.querySelector('#full').href=src
+}
+</script></body></html>

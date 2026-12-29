@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Greenleaf Forest · Creature Rancher</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas id="game" aria-label="Greenleaf Forest"></canvas>
+    <svg style="position: absolute; width: 0; height: 0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="portrait" viewBox="0 0 80 80">
+        <circle cx="40" cy="40" r="40" fill="#9fce96" />
+        <path d="M9 79 Q38 39 72 80" fill="#147779" />
+        <path d="M21 62 Q35 82 60 62 L60 51 H21Z" fill="#e65631" stroke="#773426" stroke-width="2" />
+        <path d="M14 40 Q9 68 34 59 H53 Q70 64 66 39Z" fill="#623529" />
+        <ellipse cx="40" cy="44" rx="23" ry="20" fill="#ffcf94" stroke="#61362a" stroke-width="2" />
+        <path d="M16 50 Q14 22 44 28 Q69 27 62 50 L55 38 Q48 43 35 40 L39 36 Q28 44 23 43 L19 51Z" fill="#643329" />
+        <g fill="#3e2a29">
+          <ellipse cx="31" cy="48" rx="2.4" ry="3.5" />
+          <ellipse cx="49" cy="48" rx="2.4" ry="3.5" />
+        </g>
+        <path d="M37 55Q40 58 43 55" fill="none" stroke="#823b31" stroke-width="1.8" stroke-linecap="round" />
+        <path d="M24 53h3m26 0h3" stroke="#f38c63" stroke-width="4" stroke-linecap="round" />
+        <g transform="rotate(-5 40 30)" stroke="#6f3e28" stroke-width="2" fill="#eaa145">
+          <path d="M17 31Q16 4 42 5 Q61 4 62 31Z" fill="#ffc05d" />
+          <path d="M18 19Q39 14 61 19L64 33H16Z" fill="#238175" />
+          <ellipse cx="40" cy="32" rx="34" ry="6" />
+          <path d="M60 25Q58 10 72 6 Q74 18 60 25" fill="#6abb59" />
+          <path d="M61 25Q50 23 54 12Q64 14 61 25" fill="#aacc45" />
+          <circle cx="60" cy="25" r="5" fill="#fff0bb" />
+          <circle cx="60" cy="25" r="2" fill="#eb7845" stroke="none" />
+        </g>
+      </symbol>
+      <symbol id="mushroom" viewBox="0 0 40 40"><g stroke="#483724" stroke-width="2" fill="#dd7541"><path fill="#ffdfae" d="M16 19L12 34Q20 39 28 34L24 19Z"/><path d="M3 21C3 -1 37 -1 37 21Q20 27 3 21Z"/><circle cx="15" cy="13" r="3" fill="white" stroke="none"/></g></symbol>
+<symbol id="glowshroom" viewBox="0 0 40 40"><g stroke="#483724" stroke-width="2" fill="#59edec"><path fill="#ffdfae" d="M16 19L12 34Q20 39 28 34L24 19Z"/><path d="M3 21C3 -1 37 -1 37 21Q20 27 3 21Z"/><circle cx="15" cy="13" r="3" fill="white" stroke="none"/></g></symbol>
+<symbol id="shadowberry" viewBox="0 0 40 40"><g stroke="#483724" stroke-width="2" fill="#8848bb"><path fill="#448447" d="M20 13Q7 13 6 3Q18 3 20 13Q23 1 35 4Q29 14 20 13Z"/><circle cx="12" cy="20" r="9"/><circle cx="28" cy="20" r="9"/><circle cx="20" cy="29" r="9"/></g></symbol>
+<symbol id="moonberry" viewBox="0 0 40 40"><g stroke="#483724" stroke-width="2" fill="#76caff"><path fill="#448447" d="M20 13Q7 13 6 3Q18 3 20 13Q23 1 35 4Q29 14 20 13Z"/><circle cx="12" cy="20" r="9"/><circle cx="28" cy="20" r="9"/><circle cx="20" cy="29" r="9"/></g></symbol>
+<symbol id="spirit" viewBox="0 0 40 40"><g stroke="#483724" stroke-width="2" fill="#ff83af"><ellipse cx="20" cy="11" rx="6" ry="9" transform="rotate(0 20 20)"/><ellipse cx="20" cy="11" rx="6" ry="9" transform="rotate(60 20 20)"/><ellipse cx="20" cy="11" rx="6" ry="9" transform="rotate(120 20 20)"/><ellipse cx="20" cy="11" rx="6" ry="9" transform="rotate(180 20 20)"/><ellipse cx="20" cy="11" rx="6" ry="9" transform="rotate(240 20 20)"/><ellipse cx="20" cy="11" rx="6" ry="9" transform="rotate(300 20 20)"/><circle cx="20" cy="20" r="6" fill="#ffdb57"/></g></symbol>
+<symbol id="moonflower" viewBox="0 0 40 40"><g stroke="#483724" stroke-width="2" fill="#c4f8ff"><ellipse cx="20" cy="11" rx="6" ry="9" transform="rotate(0 20 20)"/><ellipse cx="20" cy="11" rx="6" ry="9" transform="rotate(60 20 20)"/><ellipse cx="20" cy="11" rx="6" ry="9" transform="rotate(120 20 20)"/><ellipse cx="20" cy="11" rx="6" ry="9" transform="rotate(180 20 20)"/><ellipse cx="20" cy="11" rx="6" ry="9" transform="rotate(240 20 20)"/><ellipse cx="20" cy="11" rx="6" ry="9" transform="rotate(300 20 20)"/><circle cx="20" cy="20" r="6" fill="#ffdb57"/></g></symbol>
+<symbol id="golden" viewBox="0 0 40 40"><g stroke="#483724" stroke-width="2" fill="#ffbd22"><circle cx="20" cy="23" r="14"/><path fill="#688e30" d="M20 10Q5 11 6 2Q22 1 20 10Q24 0 34 3Q33 11 20 10Z"/><path fill="white" stroke="none" d="M14 13L16 19L21 21L16 23L14 29L12 23L7 21L12 19Z"/></g></symbol>
+<symbol id="honey" viewBox="0 0 40 40"><g stroke="#483724" stroke-width="2" fill="#ffab22"><path d="M4 12L12 7L20 12L28 7L36 12V22L28 27V33L20 38L12 33V27L4 22ZM12 27L20 22L28 27M20 22V12"/></g></symbol>
+<symbol id="berry" viewBox="0 0 40 40">
+        <g stroke="#673f2a" stroke-width="1.7" stroke-linejoin="round">
+          <path fill="#72ae49" d="M19 18Q7 20 4 6Q16 4 19 18M19 18Q17 2 34 3Q33 14 19 18" />
+          <g fill="#ee5448">
+            <circle cx="12" cy="23" r="8" />
+            <circle cx="27" cy="21" r="8" />
+            <circle cx="21" cy="30" r="7" />
+          </g>
+        </g>
+        <path d="M10 19h1m14-2h1m-7 10h1" stroke-linecap="round" stroke="#ffdf9b" stroke-width="3" />
+      </symbol>
+      <symbol id="pack" viewBox="0 0 40 40">
+        <g stroke="#693d28" stroke-width="2" stroke-linejoin="round">
+          <path d="M15 9V4Q20 0 25 4V9" stroke-width="3.2" fill="none" />
+          <rect x="5" y="13" width="30" height="22" rx="5" fill="#ac5c2b" />
+          <rect x="9" y="10" width="22" height="27" rx="5" fill="#e29c4d" />
+          <path d="M8 10H32V19Q20 25 8 19Z" fill="#c76b2e" />
+          <rect x="14" y="25" width="12" height="8" rx="2" fill="#ffc363" />
+          <rect x="5" y="6" width="30" height="7" rx="3" fill="#64b5a7" />
+          <path d="M13 5v9M27 5v9" stroke-width="3" />
+          <rect x="17" y="17" width="6" height="6" rx="1" fill="#ffda6b" />
+        </g>
+      </symbol>
+      <symbol id="paw" viewBox="0 0 40 40">
+        <g stroke="#753922" stroke-width="2" fill="#c77139">
+          <ellipse cx="7" cy="18" rx="4" ry="5" transform="rotate(-22 7 18)" />
+          <ellipse cx="33" cy="18" rx="4" ry="5" transform="rotate(22 33 18)" />
+          <ellipse cx="15" cy="10" rx="4" ry="6" />
+          <ellipse cx="25" cy="10" rx="4" ry="6" />
+          <path d="M11 24 Q20 11 29 24 Q39 39 20 34 Q1 39 11 24" fill="#e08a45" />
+        </g>
+      </symbol>
+      <symbol id="book" viewBox="0 0 40 40">
+        <g stroke="#5e3b2d" stroke-width="2" stroke-linejoin="round">
+          <path d="M6 9L30 4L34 31L10 36Q5 36 6 31Z" fill="#7d422a" />
+          <path d="M7 29L30 24L33 31L10 35Q6 35 7 29" fill="#ffffc9" />
+          <path d="M6 8L30 3L34 25L9 30Z" fill="#5d9b72" />
+          <path d="M11 7L14 29M25 29V37L28 35L31 36L30 28" fill="#ef6740" />
+        </g>
+        <path d="M18 21Q16 12 28 10Q27 20 18 21" fill="#ffe297" />
+      </symbol>
+      <symbol id="carrot" viewBox="0 0 40 40">
+        <g stroke="#673f2a" stroke-width="1.8" stroke-linejoin="round">
+          <path fill="#7fbf4b" d="M25 15Q23 4 30 3Q31 9 28 13Q32 5 38 9Q36 15 29 15Q36 14 37 19Q31 22 25 15" />
+          <path fill="#f08432" d="M28 12Q33 19 25 25Q14 34 4 37Q3 36 5 32Q11 19 18 13Q24 8 28 12Z" />
+        </g>
+        <path d="M17 17l4 4M12 23l4 4" stroke="#b9531f" stroke-width="2" stroke-linecap="round" />
+        <path d="M22 14Q18 16 15 20" stroke="#ffd08a" stroke-width="2.4" fill="none" stroke-linecap="round" />
+      </symbol>
+      <symbol id="apple" viewBox="0 0 40 40">
+        <g stroke="#673f2a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+          <path fill="#7fbf4b" d="M21 10Q23 2 33 4Q31 12 21 10" />
+          <path fill="#e8443c" d="M20 13Q28 8 33 14Q39 23 31 32Q26 38 20 35Q14 38 9 32Q1 23 7 14Q12 8 20 13Z" />
+          <path fill="none" stroke-width="2.6" d="M20 14Q20 8 17 5" />
+        </g>
+        <path d="M11 17Q8 20 9 25" stroke="#ffc3a2" stroke-width="3" fill="none" stroke-linecap="round" />
+      </symbol>
+      <symbol id="flask" viewBox="0 0 40 40">
+        <g stroke="#673f2a" stroke-width="1.8" stroke-linejoin="round">
+          <path fill="#3b9d8f" d="M15 11Q6 16 7 26Q8 37 20 37Q32 37 33 26Q34 16 25 11Z" />
+          <path fill="#7d422a" d="M7.5 21Q20 26 32.5 21V27Q20 32 7.5 27Z" />
+          <rect x="15" y="6" width="10" height="6" rx="1.5" fill="#ffc363" />
+          <rect x="14" y="2" width="12" height="5" rx="2" fill="#7d422a" />
+          <circle cx="20" cy="27" r="3" fill="#ffc363" />
+        </g>
+        <path d="M12 16Q10 18 10 20" stroke="#b7ecdf" stroke-width="2.6" fill="none" stroke-linecap="round" />
+      </symbol>
+      <symbol id="brush" viewBox="0 0 40 40">
+        <g stroke="#673f2a" stroke-width="1.8" stroke-linejoin="round" transform="rotate(-38 20 20)">
+          <path fill="#fff0c4" d="M15 20h22v9l-3-2-2 3-3-3-3 3-3-3-3 3-3-3-2 2Z" />
+          <path fill="#c77a3f" d="M2 15Q2 12 6 12L15 13Q17 9 24 9H33Q39 9 39 15Q39 21 33 21H19Q15 21 14 18L5 18Q2 18 2 15Z" />
+          <path fill="none" stroke="#ffd59a" stroke-width="2.2" stroke-linecap="round" d="M20 12.5H32" />
+        </g>
+      </symbol>
+      <symbol id="lantern" viewBox="0 0 40 40">
+        <path d="M12 12Q11 2 20 2Q29 2 28 12" fill="none" stroke="#673f2a" stroke-width="2.6" />
+        <g stroke="#673f2a" stroke-width="1.8" stroke-linejoin="round">
+          <path fill="#ffe79a" d="M11 16H29V32H11Z" />
+          <path fill="#ff9a35" d="M20 18Q26 25 20 30Q14 25 20 18Z" stroke="none" />
+          <path fill="#e5a23c" d="M8 17Q12 9 20 9Q28 9 32 17Z" />
+          <path fill="#e5a23c" d="M8 32H32V37H8Z" />
+          <path fill="none" d="M11 17V32M29 17V32" />
+        </g>
+      </symbol>
+      <symbol id="wood" viewBox="0 0 40 40">
+        <g stroke="#673f2a" stroke-width="1.8" stroke-linejoin="round">
+          <path fill="#a7673a" d="M12 5L34 11Q38 15 34 20L12 16Z" />
+          <path fill="#91542f" d="M9 19L33 23Q37 28 32 33L8 32Z" />
+          <ellipse cx="12" cy="10.5" rx="5" ry="6" fill="#f0c583" />
+          <ellipse cx="9" cy="26" rx="5.5" ry="7" fill="#f0c583" />
+          <ellipse cx="12" cy="10.5" rx="2" ry="2.6" fill="none" />
+          <ellipse cx="9" cy="26" rx="2.3" ry="3.2" fill="none" />
+        </g>
+        <path d="M20 12l9 2M18 25l11 2" stroke="#d99a5e" stroke-width="2" stroke-linecap="round" />
+      </symbol>
+      <symbol id="stone" viewBox="0 0 40 40">
+        <g stroke="#51433c" stroke-width="1.8" stroke-linejoin="round">
+          <path fill="#97a3a1" d="M4 27Q5 14 15 8Q27 5 33 15Q39 25 34 32Q20 38 7 33Z" />
+          <path fill="#7d8a8c" d="M22 35Q23 25 31 24Q38 26 37 33Q32 38 22 35Z" />
+        </g>
+        <path d="M10 20Q13 13 20 12" stroke="#d6dedb" stroke-width="3" fill="none" stroke-linecap="round" />
+      </symbol>
+      <symbol id="m-calm" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5" /><path d="M7 11q1.500 1.500 3 0M14 11q1.500 1.500 3 0M9 16h6"/></g></symbol>
+      <symbol id="m-alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5" /><path d="M12 6.500v7M12 17.200v.1" stroke-width="2.600"/></g></symbol>
+      <symbol id="m-wary" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5" /><path d="M7 9l3 1.300M17 9l-3 1.300M8.500 12.500v.1M15.500 12.500v.1M9 16.500q3-1.500 6 0"/></g></symbol>
+      <symbol id="m-curious" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5" /><path d="M9.300 9.300Q9.500 6.700 12 6.700Q14.800 6.700 14.800 9.200Q14.800 11 12 12.500V13.800M12 17.200v.1"/></g></symbol>
+      <symbol id="m-ease" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5" /><path d="M8.500 9.500v.6M15.500 9.500v.6M7.500 14q4.500 4.500 9 0"/></g></symbol>
+      <symbol id="m-love" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" d="M12 20Q3 14 3 8.5Q3 4 7.5 4Q10.5 4 12 7Q13.5 4 16.5 4Q21 4 21 8.5Q21 14 12 20Z"/></g></symbol>
+      <symbol id="m-fear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5" /><path d="M8.500 8.500v2M15.500 8.500v2M7.500 16.500l2.200-2 2.300 2 2.300-2 2.200 2"/></g></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" d="M12 20Q3 14 3 8.5Q3 4 7.5 4Q10.5 4 12 7Q13.5 4 16.5 4Q21 4 21 8.5Q21 14 12 20Z"/></g></symbol>
+      <symbol id="i-broken" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20Q3 14 3 8.5Q3 4 7.5 4Q10.5 4 12 7Q13.5 4 16.5 4Q21 4 21 8.5Q21 14 12 20Z"/><path d="M12 7l-2.500 3.500 4 2.500-2 4"/></g></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6q0 6-8 9.500Q4 18 4 12V6Z"/><path d="M8.500 12l2.500 2.500 4.500-5"/></g></symbol>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" d="M13.500 2.500L5 13.500h5.500L9.500 21.500 19 10h-6Z"/></g></symbol>
+      <symbol id="i-bowl" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18q0 8-6 8.500H9Q3 20 3 12Z"/><path d="M8 8q-1.500-2 0-4M12.500 8q-1.500-2 0-4M17 8q-1.500-2 0-4"/></g></symbol>
+      <symbol id="a-heart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" d="M12 20Q3 14 3 8.5Q3 4 7.5 4Q10.5 4 12 7Q13.5 4 16.5 4Q21 4 21 8.5Q21 14 12 20Z"/></g></symbol>
+      <symbol id="a-pet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 12V6.500a1.500 1.500 0 013 0V11V4.500a1.500 1.500 0 013 0V11V5.500a1.500 1.500 0 013 0V12.500V8.500a1.500 1.500 0 013 0V15q0 6.500-6.500 6.500Q9 21.500 7 18L3.700 13.700a1.500 1.500 0 012.300-1.900L7 13"/></g></symbol>
+      <symbol id="a-down" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11M7.500 10l4.500 4.500L16.500 10M4 20h16"/></g></symbol>
+      <symbol id="a-empty" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></g></symbol>
+      <symbol id="a-reach" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V8M6.500 13L12 7.500 17.500 13M5 3.500h14"/></g></symbol>
+      <symbol id="a-soft" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1" d="M8 3.500q3.200 0 3.200 5Q11 12 9.700 13.500H6.300Q4.800 11.500 4.800 8.500 4.800 3.500 8 3.500ZM6.500 15.300h3.200q.3 3.200-1.600 3.200t-1.600-3.200ZM16 7q3.200 0 3.200 5 0 3-1.500 5h-3.400Q13 15.500 12.800 12 12.800 7 16 7ZM14.300 18.700h3.200q.3 3-1.600 3t-1.600-3Z"/></g></symbol>
+    </svg>
+    <main id="hud" hidden>
+      <div class="status">
+        <svg class="portrait"><use href="#portrait" /></svg>
+        <div class="vitals">
+          <strong>Tamer</strong><span id="level">Lv. 1</span>
+          <div class="track"><i id="stamina"></i></div>
+          <div class="track xp"><i id="xp"></i></div>
+        </div>
+      </div>
+      <button id="quest" data-key="KeyJ">
+        <svg><use id="symbol" href="#berry" /></svg>
+        <span><strong id="questName"></strong><small id="objective"></small></span><b id="progress"></b>
+      </button>
+      <section class="map">
+        <canvas id="mini" width="320" height="320" aria-label="Minimap"></canvas>
+        <strong>Greenleaf Forest</strong>
+      </section>
+      <button id="partner" data-key="KeyF"></button>
+      <div id="hint"><kbd>WASD</kbd> Move <kbd>Drag</kbd> Look <kbd>Shift</kbd> Sprint <kbd>Space</kbd> Jump
+        <button id="soft" data-key="KeyZ" aria-pressed="false"><kbd>Z</kbd> Walk softly</button>
+      </div>
+      <section id="hotbar" class="bar" aria-label="Hotbar"></section>
+      <nav aria-label="Game menu">
+        <button data-key="KeyI" aria-label="Bag" title="Bag">
+          <svg><use href="#pack" /></svg><kbd>I</kbd>
+        </button>
+        <button data-key="KeyC" aria-label="Creatures" title="Creatures">
+          <svg><use href="#paw" /></svg><kbd>C</kbd>
+        </button>
+        <button data-key="KeyJ" aria-label="Journal" title="Journal">
+          <svg><use href="#book" /></svg><kbd>J</kbd>
+        </button>
+        <button data-key="KeyH" aria-label="Help and graphics" title="Help and graphics">?<kbd>H</kbd></button>
+      </nav>
+      <button id="prompt" data-key="KeyE" hidden></button>
+      <section id="creature" aria-label="Nearby creature"></section>
+      <div id="offer"><div id="tip"></div><section id="actions" aria-label="Actions"></section></div>
+      <div id="joined" role="status"></div>
+      <pre id="debug" hidden></pre>
+      <div id="toast" role="status" hidden></div>
+      <output id="stats" hidden></output>
+    </main>
+    <dialog aria-labelledby="title">
+      <header>
+        <h1 id="title"></h1>
+        <button id="close" aria-label="Close">×</button>
+      </header>
+      <div id="content"></div>
+    </dialog>
+    <div id="loading" role="status">Growing Greenleaf Forest…</div>
+    <script
+      type="module"
+      src="dist/game.js"
+      onerror="document.getElementById('loading').textContent='Build the prototype with npm run build in babylon/ and serve over HTTP.'"
+    ></script>
+  </body>
+</html>

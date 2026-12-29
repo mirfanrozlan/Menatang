@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Greenleaf Forest · Immersive Fantasy 3D proposal</title>
+  <style>
+    * {box-sizing:border-box}
+    body {margin:0;background:#f6f3e9;color:#20382e;font:16px/1.52 system-ui,sans-serif}
+    main {width:min(1220px,91%);margin:auto;padding-bottom:50px}
+    header,footer {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:22px 0}
+    header {border-bottom:1px solid #c1c8b9}
+    small,header,summary {font-size:.75rem;text-transform:uppercase;letter-spacing:.12em;font-weight:700}
+    small {color:#805223}
+    a {color:inherit;text-underline-offset:.22em}
+    h1,h2,h3 {font-family:Georgia,serif;line-height:1.08;font-weight:normal;text-wrap:balance;margin:0}
+    h1 {font-size:clamp(2.6rem,6vw,5rem);letter-spacing:-.04em;margin:28px 0 12px}
+    h2 {font-size:clamp(1.8rem,3vw,2.6rem);letter-spacing:-.03em}
+    h3 {font-size:1.42rem;margin:8px 0}
+    p {margin:8px 0 0;max-width:76ch}
+    .intro {font:clamp(1.2rem,2vw,1.5rem)/1.45 Georgia,serif;max-width:74ch}
+    .note,figcaption,footer {font-size:.88rem;color:#506253}
+    section {margin-top:34px;padding-top:25px;border-top:1px solid #c1c8b9}
+    figure {margin:0;min-width:0}
+    img {display:block;width:100%;height:auto;aspect-ratio:16/9}
+    figcaption {margin-top:7px}
+    .spread {display:grid;grid-template-columns:2fr 1fr;gap:32px;align-items:center}
+    .shot {position:relative}
+    .shot span,b {display:inline-grid;place-items:center;color:white;background:#183b30;border:2px solid #f8d483;
+      border-radius:50%;width:29px;height:29px;font:700 14px system-ui}
+    .shot span {position:absolute;transform:translate(-50%,-50%);box-shadow:0 2px 7px #16282188;pointer-events:none}
+    ol {list-style:none;margin:12px 0 0;padding:0;font-size:.94rem}
+    li {position:relative;padding-left:39px;margin-top:14px}
+    b {position:absolute;left:0;top:0}
+    .colors {display:grid;grid-template-columns:repeat(6,1fr);margin-top:20px;gap:6px}
+    .colors div {font-size:.88rem;font-weight:600}
+    .colors div::before {content:"";display:block;height:68px;background:var(--tone);margin-bottom:6px}
+    code {color:#545e53;font-size:.82rem;display:block}
+    .grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px;margin-top:24px}
+    article {break-inside:avoid}
+    article img {margin-bottom:14px}
+    details {margin-top:24px;padding:20px;background:#e7ebdf}
+    summary {cursor:pointer}
+    details p {max-width:95ch}
+    @media(max-width:1000px) {.spread {grid-template-columns:1fr;gap:18px}}
+    @media(max-width:680px) {
+      .colors {grid-template-columns:repeat(3,1fr);row-gap:14px}
+      .grid {grid-template-columns:1fr}
+      .shot span {width:22px;height:22px;font-size:12px}
+    }
+    @media print {body {font-size:11pt;print-color-adjust:exact} main {width:100%} .spread {grid-template-columns:1fr} .grid {display:block} article {margin-top:25px} article img {max-width:65%}}
+  </style>
+</head>
+<body>
+<main>
+  <header><span>Creature Rancher &nbsp; / &nbsp; Greenleaf Forest</span><a href="index.html">Engine comparison ↗</a></header>
+  <h1>Immersive Fantasy 3D</h1>
+  <p class="intro">Sunlight falls through the honey oak onto a worn trail. Ferns crowd the cool side of the bank. Across the fork, a quick flick of Leafbun’s ear catches the light.</p>
+  <p class="note">Visual proposal based on the written brief. All five images show the existing Babylon.js build. The fourth reference image is still needed to confirm the palette and proportions.</p>
+  <section class="spread">
+    <figure>
+      <div class="shot">
+        <a href="forest-after.png"><img src="forest-after.png" alt="Current fork with a golden oak, a pale valley, flowering path edges and the tamer in a yellow hat"></a>
+        <span style="left:32%;top:18%">1</span><span style="left:57%;top:23%">2</span>
+        <span style="left:53%;top:80%">3</span><span style="left:78%;top:75%">4</span>
+      </div>
+      <figcaption>Current arrival view · Open any capture at full size to inspect the details.</figcaption>
+    </figure>
+    <div>
+      <small>First scene to refine</small>
+      <h2>The honey oak fork</h2>
+      <ol>
+        <li><b>1</b><strong>Break up the crown.</strong> Open gaps between the round lobes. Show twisting limbs, bark furrows and sprays of amber leaves. Keep the hanging seed clusters.</li>
+        <li><b>2</b><strong>Recover the valley.</strong> The cyan haze merges distant trees and hills. Use warm side light, soft branch shadows, cooler forest shade and low mist between ridges.</li>
+        <li><b>3</b><strong>Give the trail weight.</strong> Keep its exact course. Blend packed umber soil, gravel, damp margins and leaf litter. Let the lightest patch guide the eye to the sign.</li>
+        <li><b>4</b><strong>Vary the verge.</strong> Replace the even flower border with irregular drifts. Mix bent grass, seed heads, ferns and exposed roots. Leave clear ground around Leafbun.</li>
+      </ol>
+    </div>
+  </section>
+  <section>
+    <small>Proposed colour study</small>
+    <h2>Warm clearings, cool understory</h2>
+    <p>Keep broad, painterly shapes at a distance. Let bark, damp stone and woven cloth catch light differently up close. Reserve the strongest reds for forage and keep violet close to the gate.</p>
+    <div class="colors">
+      <div style="--tone:#254538">Fir shade<code>#254538</code></div>
+      <div style="--tone:#627d49">Fern<code>#627D49</code></div>
+      <div style="--tone:#876044">Trail earth<code>#876044</code></div>
+      <div style="--tone:#e9bb73">Honey light<code>#E9BB73</code></div>
+      <div style="--tone:#a3b8b4">Valley mist<code>#A3B8B4</code></div>
+      <div style="--tone:#a299cb">Rune glow<code>#A299CB</code></div>
+    </div>
+  </section>
+  <section>
+    <small>Proposed sequence</small>
+    <h2>From the fork to the ridge</h2>
+    <div class="grid">
+      <article>
+        <a href="berry-after.png"><img src="berry-after.png" alt="Existing berry bush, tamer and gathering prompt" loading="lazy"></a>
+        <small>01 &nbsp; / &nbsp; Fork and berry trail</small>
+        <h3>Make the first walk convincing</h3>
+        <p>Test the new lighting and trail first. At the gathering distance, the bushes currently look like clusters of balls. Give them branching stems, layered leaves and berries of varied ripeness. Keep fruit clearly visible in shade and preserve the prompt.</p>
+      </article>
+      <article>
+        <a href="ridge-after.png"><img src="ridge-after.png" alt="Current ridge with stepped firs and a wild Barkhorn" loading="lazy"></a>
+        <small>02 &nbsp; / &nbsp; Pine ridge</small>
+        <h3>Give the woodland a sense of scale</h3>
+        <p>Break the repeated fir tiers into uneven boughs with drooping tips. Vary trunk lean and crown density. Set fractured stone into banks, with lichen on exposed faces and moss tucked into shaded seams. Keep distant trees simple.</p>
+      </article>
+      <article>
+        <a href="gate-after.png"><img src="gate-after.png" alt="Current tamer and Ranger Kai in front of the violet portal" loading="lazy"></a>
+        <small>03 &nbsp; / &nbsp; Tamer and Ranger Kai</small>
+        <h3>Age the travellers and the gate</h3>
+        <p>Test a figure roughly five and a half heads tall with longer limbs and a smaller brim. Retain the scarf and bedroll, add stitched canvas and worn leather, and give Kai a distinct ranger mantle. Frame the portal with weathered stone and concentrate its glow in the carved marks and inner spiral.</p>
+      </article>
+      <article>
+        <a href="ride.png"><img src="ride.png" alt="Existing mounted view with Barkhorn under a close pine branch" loading="lazy"></a>
+        <small>04 &nbsp; / &nbsp; Creatures and riding</small>
+        <h3>Keep the faces expressive</h3>
+        <p>Give Leafbun soft cheek fur and mobile leaf ears, Barkhorn a tapered muzzle, mottled coat and branching antlers, and Pebbletoad damp skin beneath a pebbled back. Check blinking and idle movement up close. Preserve foot contact, rider height and sightlines under low boughs.</p>
+      </article>
+    </div>
+  </section>
+  <section>
+    <small>05 &nbsp; / &nbsp; Optional scenery beyond the trails</small>
+    <h2>A glimpse of a riverside village</h2>
+    <p>Greenleaf currently has no river or village. First check what the existing ridge camera can see over the raised map edge. Where the sightline allows, stage a distant bend in the river with reeds, a mill and a few timber gables on fieldstone foundations. Stagger the shingled roofs and catch the sun on a narrow strip of water. Keep the playable terrain and routes intact.</p>
+    <details open>
+      <summary>How to judge the first pass</summary>
+      <p><strong>At the original camera angle</strong> the oak should lead the eye to the sign, both paths should read clearly, and Leafbun and ripe berries should stand out against the foliage. Check this in sun and shade, on foot and mounted.</p>
+      <p><strong>In Babylon.js</strong> retain the terrain height field, placement data, instancing and distance-based detail. Start with the existing light and terrain shaders. Use small repeating texture layers with subtle surface relief, then add cutout leaves selectively near the player. Check for shimmer and frame cost in motion.</p>
+      <p><strong>For regression checks</strong> keep the original captures. Compare matching views on High, Medium and Low, run the movement, collision, interaction and camera tests, and check the HUD, menus and controls. The recorded High baseline at the fork on Apple M4 was 60 FPS at 1280 × 720 with 177 draw calls. Repeat on the same setup before extending the work.</p>
+    </details>
+  </section>
+  <footer><span>Greenleaf Forest · Visual refinement proposal</span><a href="measurements.json">Recorded performance ↗</a></footer>
+</main>
+</body>
+</html>

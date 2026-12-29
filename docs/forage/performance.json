@@ -1,0 +1,37 @@
+{
+  "browser": "153.0.8010.12",
+  "day": {
+    "count": 180,
+    "width": 1280,
+    "height": 720,
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+    "gpuSamples": 62,
+    "gpuMs": 7.793,
+    "ms": 16.7,
+    "p95": 16.8,
+    "fps": 60,
+    "draws": 268,
+    "triangles": 568322,
+    "textures": 3,
+    "eligible": 52,
+    "wild": 22,
+    "visibleResourceMeshes": 5
+  },
+  "night": {
+    "count": 180,
+    "width": 1280,
+    "height": 720,
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+    "gpuSamples": 62,
+    "gpuMs": 8.225,
+    "ms": 16.7,
+    "p95": 16.7,
+    "fps": 60,
+    "draws": 286,
+    "triangles": 571814,
+    "textures": 3,
+    "eligible": 63,
+    "wild": 22,
+    "visibleResourceMeshes": 11
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "browser": "153.0.8010.12",
+  "High": {
+    "count": 180,
+    "width": 1560,
+    "height": 481,
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+    "gpuSamples": 62,
+    "gpuMs": 3.263,
+    "ms": 16.7,
+    "p95": 16.8,
+    "fps": 60,
+    "draws": 203,
+    "triangles": 709638,
+    "textures": 2
+  },
+  "Low": {
+    "count": 180,
+    "width": 1560,
+    "height": 481,
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+    "gpuSamples": 62,
+    "gpuMs": 2.904,
+    "ms": 16.7,
+    "p95": 16.7,
+    "fps": 60,
+    "draws": 143,
+    "triangles": 496902,
+    "textures": 0
+  },
+  "Forest day, six coats": {
+    "count": 180,
+    "width": 1280,
+    "height": 720,
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+    "gpuSamples": 62,
+    "gpuMs": 4.141,
+    "ms": 16.7,
+    "p95": 16.8,
+    "fps": 59.7,
+    "draws": 383,
+    "triangles": 1234280,
+    "textures": 3
+  },
+  "Forest night, six coats": {
+    "count": 180,
+    "width": 1280,
+    "height": 720,
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+    "gpuSamples": 62,
+    "gpuMs": 4.222,
+    "ms": 16.7,
+    "p95": 16.8,
+    "fps": 60,
+    "draws": 384,
+    "triangles": 1202188,
+    "textures": 3
+  }
+}

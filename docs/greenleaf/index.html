@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Creature Rancher · Greenleaf Forest</title>
+  <link rel="stylesheet" href="../compare.css">
+</head>
+<body data-phase="forest">
+  <main>
+    <header>
+      <div><small>Creature Rancher · Phase 2</small><h1>Greenleaf Forest</h1></div>
+      <nav aria-label="Screenshot selection">
+        <button id="prev" aria-label="Previous view">←</button>
+        <select id="view" aria-label="Scene">
+          <option value="forest" data-before="../lighting/forest-after.png">Arrival</option>
+          <option value="hills" data-before="../lighting/hills-after.png">Golden oak</option>
+          <option value="woods" data-before="../lighting/woods-after.png">Pine ridge</option>
+          <option value="gate" data-before="../lighting/gate-after.png">Portal and Ranger Kai</option>
+          <option value="berry">Sweet Berry</option>
+          <option value="root">Crunch Root</option>
+          <option value="ridepath">Barkhorn on the trail</option>
+          <option value="overhead">Both routes</option>
+        </select>
+        <button id="next" aria-label="Next view">→</button>
+      </nav>
+    </header>
+    <figure>
+      <img id="after" alt="">
+      <img id="before" alt="">
+      <span class="handle" aria-hidden="true">↔</span>
+      <input type="range" min="0" max="100" value="42" aria-label="Percentage of original image visible">
+    </figure>
+    <footer>
+      <a id="original">Before ↗</a>
+      <span>Drag the divider or use the arrow keys. Both views use High at 1280 × 720.</span>
+      <a id="updated">After ↗</a>
+    </footer>
+    <p><a href="../lighting/index.html">← Phase 1 · Lighting</a></p>
+  </main>
+  <script src="../compare.js"></script>
+</body>
+</html>

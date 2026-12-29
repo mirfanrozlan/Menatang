@@ -1,0 +1,161 @@
+{
+  "seed": 51331,
+  "n": 100000,
+  "trail": [
+    {
+      "value": "C001",
+      "expected": 74.6114,
+      "observed": 74.607
+    },
+    {
+      "value": "C003",
+      "expected": 25.3886,
+      "observed": 25.393
+    }
+  ],
+  "day": [
+    {
+      "value": "normal",
+      "expected": 95,
+      "observed": 95.075
+    },
+    {
+      "value": "golden",
+      "expected": 2,
+      "observed": 1.962
+    },
+    {
+      "value": "albino",
+      "expected": 1.5,
+      "observed": 1.489
+    },
+    {
+      "value": "shadow",
+      "expected": 1,
+      "observed": 0.998
+    },
+    {
+      "value": "blossom",
+      "expected": 0.5,
+      "observed": 0.476
+    }
+  ],
+  "night": [
+    {
+      "value": "normal",
+      "expected": 92.233,
+      "observed": 92.239
+    },
+    {
+      "value": "golden",
+      "expected": 1.9417,
+      "observed": 1.912
+    },
+    {
+      "value": "albino",
+      "expected": 1.4563,
+      "observed": 1.495
+    },
+    {
+      "value": "shadow",
+      "expected": 0.9709,
+      "observed": 0.994
+    },
+    {
+      "value": "blossom",
+      "expected": 0.4854,
+      "observed": 0.468
+    },
+    {
+      "value": "moonlight",
+      "expected": 2.9126,
+      "observed": 2.892
+    }
+  ],
+  "sizes": [
+    {
+      "value": "Tiny",
+      "expected": 2,
+      "observed": 2.027
+    },
+    {
+      "value": "Small",
+      "expected": 18,
+      "observed": 17.935
+    },
+    {
+      "value": "Normal",
+      "expected": 60,
+      "observed": 59.913
+    },
+    {
+      "value": "Large",
+      "expected": 18,
+      "observed": 18.093
+    },
+    {
+      "value": "Giant",
+      "expected": 2,
+      "observed": 2.032
+    }
+  ],
+  "traits": [
+    {
+      "value": "none",
+      "expected": 70,
+      "observed": 70.195
+    },
+    {
+      "value": "Energetic",
+      "expected": 14,
+      "observed": 13.785
+    },
+    {
+      "value": "Calm",
+      "expected": 11,
+      "observed": 10.949
+    },
+    {
+      "value": "Observant",
+      "expected": 5,
+      "observed": 5.071
+    }
+  ],
+  "personality": [
+    {
+      "value": "timid",
+      "expected": 36,
+      "observed": 35.994
+    },
+    {
+      "value": "curious",
+      "expected": 28,
+      "observed": 27.918
+    },
+    {
+      "value": "playful",
+      "expected": 12,
+      "observed": 11.884
+    },
+    {
+      "value": "affectionate",
+      "expected": 10,
+      "observed": 10.05
+    },
+    {
+      "value": "independent",
+      "expected": 7,
+      "observed": 7.035
+    },
+    {
+      "value": "proud",
+      "expected": 2,
+      "observed": 2.006
+    },
+    {
+      "value": "adventurous",
+      "expected": 5,
+      "observed": 5.113
+    }
+  ]
+}

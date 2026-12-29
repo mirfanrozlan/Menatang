@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Creature Rancher · Lighting comparison</title>
+  <link rel="stylesheet" href="../compare.css">
+</head>
+<body data-phase="lighting">
+  <main>
+    <header>
+      <div><small>Creature Rancher · Phase 1</small><h1>Lighting comparison</h1></div>
+      <nav aria-label="Screenshot selection">
+        <button id="prev" aria-label="Previous view">←</button>
+        <select id="view" aria-label="Scene">
+          <option value="hills">Greenleaf · Valley</option>
+          <option value="forest">Greenleaf · Spawn</option>
+          <option value="woods">Greenleaf · Treeline</option>
+          <option value="gate">Greenleaf · Portal</option>
+          <option value="city">Neon City Hub</option>
+          <option value="desert">Sandspire Desert</option>
+          <option value="snow">Frostveil Peaks</option>
+          <option value="sea">Coraldeep Sea</option>
+          <option value="volcano">Emberfall Volcano</option>
+          <option value="sky">Skyreach Isles</option>
+          <option value="caves">Crystal Hollow</option>
+        </select>
+        <button id="next" aria-label="Next view">→</button>
+      </nav>
+    </header>
+    <figure>
+      <img id="after" alt="">
+      <img id="before" alt="">
+      <span class="handle" aria-hidden="true">↔</span>
+      <input type="range" min="0" max="100" value="42" aria-label="Percentage of original image visible">
+    </figure>
+    <footer>
+      <a id="original">Before ↗</a>
+      <span>Drag the divider or use the arrow keys. Both views use High at 1280 × 720.</span>
+      <a id="updated">After ↗</a>
+    </footer>
+    <p><a href="../greenleaf/index.html">Phase 2 · Greenleaf Forest →</a></p>
+  </main>
+  <script src="../compare.js"></script>
+</body>
+</html>

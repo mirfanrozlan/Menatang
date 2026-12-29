@@ -1,0 +1,104 @@
+{
+  "browser": "153.0.8010.12",
+  "High": {
+    "count": 180,
+    "width": 1280,
+    "height": 720,
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+    "gpuSamples": 62,
+    "gpuMs": 8.671,
+    "ms": 16.7,
+    "p95": 16.8,
+    "fps": 60,
+    "draws": 247,
+    "triangles": 573802,
+    "textures": 3
+  },
+  "Medium": {
+    "count": 180,
+    "width": 1280,
+    "height": 720,
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+    "gpuSamples": 62,
+    "gpuMs": 8.822,
+    "ms": 16.7,
+    "p95": 16.8,
+    "fps": 60,
+    "draws": 219,
+    "triangles": 455366,
+    "textures": 3
+  },
+  "Low": {
+    "count": 180,
+    "width": 1280,
+    "height": 720,
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+    "gpuSamples": 62,
+    "gpuMs": 5.775,
+    "ms": 16.7,
+    "p95": 16.8,
+    "fps": 60,
+    "draws": 116,
+    "triangles": 294024,
+    "textures": 1
+  },
+  "resources": {
+    "before": [
+      610,
+      46,
+      18,
+      2
+    ],
+    "after": [
+      610,
+      46,
+      18,
+      2
+    ],
+    "results": [
+      [
+        611,
+        46,
+        18,
+        2
+      ],
+      [
+        611,
+        46,
+        18,
+        2
+      ],
+      [
+        611,
+        46,
+        18,
+        2
+      ],
+      [
+        611,
+        46,
+        18,
+        2
+      ],
+      [
+        611,
+        46,
+        18,
+        2
+      ],
+      [
+        611,
+        46,
+        18,
+        2
+      ]
+    ],
+    "seen": [
+      "Travelers",
+      "Leafbun · Albino",
+      "Leafbun · Shadow",
+      "Leafbun · Blossom",
+      "Leafbun · Golden"
+    ]
+  }
+}

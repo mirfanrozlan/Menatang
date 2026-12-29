@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Greenleaf Forest · Engine comparison</title>
+  <link rel="stylesheet" href="../compare.css">
+</head>
+<body data-phase="Babylon.js">
+  <main>
+    <header>
+      <div><small>Creature Rancher · Engine study</small><h1>Greenleaf Forest</h1></div>
+      <nav aria-label="Screenshot selection">
+        <button id="prev" aria-label="Previous view">←</button>
+        <select id="view" aria-label="Scene">
+          <option value="forest">Arrival at the fork</option>
+          <option value="gate">Portal and Ranger Kai</option>
+          <option value="berry">Sweet Berry</option>
+          <option value="ridge">Pine ridge</option>
+          <option value="overhead">Both routes</option>
+        </select>
+        <button id="next" aria-label="Next view">→</button>
+      </nav>
+    </header>
+    <figure>
+      <img id="after" alt="">
+      <img id="before" alt="">
+      <span class="handle" aria-hidden="true">↔</span>
+      <input type="range" min="0" max="100" value="45" aria-label="Percentage of Three.js image visible">
+    </figure>
+    <footer>
+      <a id="original">Three.js ↗</a>
+      <span>Drag the divider or use the arrow keys. Both views use High at 1280 × 720.</span>
+      <a id="updated">Babylon.js ↗</a>
+    </footer>
+    <p>Player coordinates, orbit settings and field of view match. Creature positions and camera collision responses can differ.</p>
+    <p>More Babylon.js views &nbsp; <a href="ride.png">Barkhorn</a> &nbsp; <a href="low.png">Low preset</a></p>
+  </main>
+  <script src="../compare.js"></script>
+</body>
+</html>

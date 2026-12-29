@@ -1,0 +1,172 @@
+{
+  "chromium": "153.0.8010.12",
+  "results": {
+    "threeLoad": {
+      "jsFiles": 20,
+      "localScriptBytes": 198520,
+      "firstDrawMs": 211,
+      "lastScriptMs": 45,
+      "vendorBytes": 1303011
+    },
+    "threeHigh": {
+      "count": 180,
+      "width": 1280,
+      "height": 720,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "gpuSamples": 62,
+      "gpuMs": 14.181,
+      "ms": 16.7,
+      "p95": 16.7,
+      "fps": 60,
+      "draws": 350,
+      "triangles": 228273,
+      "textures": 22
+    },
+    "threeOrbit": {
+      "medianMs": 16.7,
+      "p95Ms": 16.7,
+      "medianDraws": 408,
+      "medianTriangles": 218451,
+      "fps": 60
+    },
+    "threeMedium": {
+      "count": 180,
+      "width": 1280,
+      "height": 720,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "gpuSamples": 62,
+      "gpuMs": 12.395,
+      "ms": 16.7,
+      "p95": 16.8,
+      "fps": 60,
+      "draws": 425,
+      "triangles": 140078,
+      "textures": 18
+    },
+    "threeLow": {
+      "count": 180,
+      "width": 1280,
+      "height": 720,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "gpuSamples": 62,
+      "gpuMs": 1.867,
+      "ms": 16.7,
+      "p95": 16.7,
+      "fps": 60,
+      "draws": 187,
+      "triangles": 54269,
+      "textures": 5
+    },
+    "babylonLoad": {
+      "jsFiles": 1,
+      "localScriptBytes": 1412031,
+      "firstDrawMs": 202,
+      "lastScriptMs": 8,
+      "vendorBytes": 0
+    },
+    "babylonHigh": {
+      "count": 180,
+      "width": 1280,
+      "height": 720,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "gpuSamples": 62,
+      "gpuMs": 8.565,
+      "ms": 16.7,
+      "p95": 16.7,
+      "fps": 60,
+      "draws": 177,
+      "triangles": 557514,
+      "allocations": [
+        [
+          2048,
+          2048,
+          5,
+          -1,
+          true
+        ],
+        [
+          2048,
+          2048,
+          6,
+          2,
+          false
+        ],
+        [
+          2048,
+          2048,
+          14,
+          0,
+          false
+        ]
+      ],
+      "textures": 3
+    },
+    "babylonOrbit": {
+      "medianMs": 16.7,
+      "p95Ms": 16.7,
+      "medianDraws": 169,
+      "medianTriangles": 514796,
+      "fps": 60
+    },
+    "babylonMedium": {
+      "count": 180,
+      "width": 1280,
+      "height": 720,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "gpuSamples": 62,
+      "gpuMs": 8.615,
+      "ms": 16.7,
+      "p95": 16.7,
+      "fps": 60,
+      "draws": 163,
+      "triangles": 442772,
+      "allocations": [
+        [
+          2048,
+          2048,
+          5,
+          -1,
+          true
+        ],
+        [
+          1024,
+          1024,
+          6,
+          2,
+          false
+        ],
+        [
+          1024,
+          1024,
+          14,
+          0,
+          false
+        ]
+      ],
+      "textures": 3
+    },
+    "babylonLow": {
+      "count": 180,
+      "width": 1280,
+      "height": 720,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "gpuSamples": 62,
+      "gpuMs": 6.503,
+      "ms": 16.7,
+      "p95": 16.8,
+      "fps": 60,
+      "draws": 84,
+      "triangles": 285554,
+      "allocations": [
+        [
+          2048,
+          2048,
+          5,
+          -1,
+          true
+        ]
+      ],
+      "textures": 1
+    }
+  }
+}

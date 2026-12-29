@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Six Leafbuns · Creature Rancher</title>
+<style>
+body{background:#faf8ee;color:#244238;font:16px/1.58 system-ui;margin:0 auto;padding:4vw;max-width:980px}
+header,nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #ccdacf;padding-bottom:1em}
+a{color:#175943}nav a,button{background:#e1ecdb;color:#154435;border-radius:22px;text-decoration:none;padding:9px 15px;font:600 14px system-ui;cursor:pointer;border:0}
+nav a:first-child,button[aria-pressed=true]{background:#134836;color:white}
+h1,h2{font: bold clamp(32px,5vw,52px)/1.1 Georgia;color:#123d32;letter-spacing:-.03em;margin-bottom:12px}h2{font-size:29px;border-top:1px solid #d2ddca;padding-top:30px;margin-top:36px}
+h3{font-size:18px;margin-bottom:0}p{max-width:82ch;margin:8px 0 16px}img{width:100%;height:auto;border-radius:14px;display:block;margin:22px 0 14px}
+small{color:#425e50}table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;border-bottom:1px solid #d4dfd1;padding:8px}th{background:#e1ecdb}section{overflow:auto}code{overflow-wrap:anywhere}kbd{font-weight:bold;padding:2px 6px;border:1px solid #adc4b0;border-radius:5px}
+video{width:100%;border-radius:14px;display:block;margin:22px 0 14px;background:#376b60}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pair img{margin:10px 0}@media(max-width:700px){.pair{grid-template-columns:1fr}}</style></head><body>
+<header><b>Creature Rancher &nbsp; / &nbsp; Greenleaf Forest</b><nav><a href="../../babylon/gallery.html">Leafbun gallery</a><a href="../../babylon/">Play</a><a href="../../babylon/dist/lab.html">Wildlife lab</a></nav></header>
+<h1>Six Leafbuns</h1>
+<p>Six coats on one seated rabbit body, each with its own ears, collar, tail colours, haunch mark and finish, following the second concept picture. Five coats have signature effects and four have a coloured outline glow. Spawning, taming, food preferences and saved creatures work as before.</p>
+<a id="full" href="after.png"><img id="photo" src="after.png" alt="Six coats"></a>
+<nav id="gallery"><button data-file="after" aria-pressed="true">Six coats</button><button data-file="after-night">Night</button><button data-file="plain">Effects off</button><button data-file="plain-night">Night, effects off</button><button data-file="tails">Tails</button><button data-file="celebration">Taming</button><button data-file="forest">In the forest</button><button data-file="forest-night">Forest at night</button></nav>
+<p><small>Live captures. Select a view, then open the image for full resolution.</small></p>
+<h2>Before and after</h2>
+<div class="pair"><div><b>Before</b><img src="before.png" alt="Original coats by day"><img src="before-night.png" alt="Original coats at night"></div><div><b>After</b><img src="after.png" alt="New coats by day"><img src="after-night.png" alt="New coats at night"></div></div>
+<h2>In motion</h2>
+<video src="leafbun.webm" controls muted loop playsinline></video>
+<p><small>Ten seconds: idle, hop, petting, Golden in close-up, Moonlight taming at night.</small></p>
+<h2>The coats</h2>
+<section><table><thead><tr><th>Coat</th><th>Body</th><th>Ears</th><th>Collar</th><th>Effects</th></tr></thead><tbody><tr><td>Normal</td><td>White with a leaf fringe, green nape and swirl</td><td>Long pointed green leaves, pale at the rim</td><td>Green leaves over a white bib</td><td>Drifting leaves</td></tr><tr><td>Golden</td><td>Pale gold</td><td>Golden boughs with leaf buds and a hanging gem</td><td>Golden leaves with a blue gem, leaf crown</td><td>Gold outline and halo, ground glow, shimmer, sparkles</td></tr><tr><td>Albino</td><td>Pearl white with a lilac swirl</td><td>Long white leaves, pink inside, hanging pearls</td><td>White feathers</td><td>Pearl sheen that shifts with the view, no particles</td></tr><tr><td>Shadow</td><td>Black with a violet swirl</td><td>Long black leaves with glowing veins</td><td>Black feathers with a violet gem</td><td>Violet outline, smoke wisps, haze, mist and pulse</td></tr><tr><td>Blossom</td><td>Cream with a pink flower mark</td><td>Cream to pink petals</td><td>Flower garland and wreath</td><td>Pink outline and halo, falling petals, trail and burst</td></tr><tr><td>Moonlight</td><td>White with a blue swirl</td><td>Curved crescent leaves</td><td>Blue cloak with gold trim and gem</td><td>Blue outline, golden orbit, floating moon, stars</td></tr></tbody></table></section>
+<h2>Review them yourself</h2>
+<p>Open the <a href="../../babylon/gallery.html">Leafbun gallery</a>. Drag to rotate, scroll to zoom and pick a coat for a close-up. The lower bar switches day and night, size, graphics quality, effects and hopping, and plays the petting and taming responses. The gallery only opens on this computer and never touches saved creatures.</p>
+<p>To meet one in the forest, open the <a href="../../babylon/dist/lab.html">Wildlife lab</a>, press <kbd>F8</kbd>, choose a coat and click <b>Stage nearby</b>. Moonlight needs the Hidden Clearing zone and night.</p>
+<h2>How it works</h2>
+<p>The game already had one articulated Leafbun whose coats were palette swaps, a shared coat shader, an emotion system that poses the ears and eyes, and per-creature size. The joints and animations are kept. The models are built per coat from one configuration table. The decorated stands exist only in the gallery.</p>
+<ul>
+<li><b>Appearance</b> <code>src/leafbun.ts</code> holds each coat's colours, ear shape, finish, effect and day and night strength. It contains no gameplay values.</li>
+<li><b>Materials</b> <code>src/light.ts</code> adds satin, pearl, velvet and moon finishes to the coat shader. Golden's shimmer and Moonlight's glow are drawn in that shader, with no full-screen effect.</li>
+<li><b>Head</b> The head is sculpted from a few rounded volumes blended together, and its outline was checked against the concept picture. Eyes, nose, mouth, blush and fringe are laid onto that surface.</li>
+<li><b>Effects</b> <code>src/signatures.ts</code> draws every particle, halo, wisp and orbit in the scene in one call from a fixed pool. They scale with the creature and fade out by 23 m.</li>
+<li><b>Outlines</b> Golden, Shadow, Blossom and Moonlight draw a pale coloured shell around every part except the eyes. Soft halos behind the ears, chest and tail add the coloured light. By day in the forest they run at 40% so they do not wash out the ground. With all six coats nearby, the outlines account for most of the extra draws and triangles since the previous version.</li>
+<li><b>Emotion</b> Frightened, panicked and defensive creatures emit about a quarter as many particles and their halos dim. Curious ones emit slightly more. Petting and taming play a short burst.</li>
+<li><b>Collection</b> Portraits in <code>babylon/portraits/</code> are rendered from the same models. Existing creatures pick up the new look from their saved coat name, so no save data changes.</li>
+</ul>
+<p>Also changed: <code>src/actors.ts</code>, <code>src/main.ts</code>, <code>src/play.ts</code> (a notification when petting or taming succeeds), <code>src/hud.ts</code>, <code>build.mjs</code> and <code>package.json</code>. New: <code>gallery.html</code>, <code>src/gallery.ts</code>, <code>tests/leafbun.test.mjs</code> and <code>tests/gallery-browser.mjs</code>.</p>
+<h2>Verification</h2>
+<p>65 Node tests pass, six of them new, along with strict TypeScript and all three builds. Browser checks cover all six coats at all five sizes, feeding, petting, taming, recall, save and reload, foraging, and the original map comparison. Creating and removing creatures leaves no meshes or materials behind.</p>
+<section><table><tr><th>High · 1280 × 720</th><th>FPS</th><th>P95 frame</th><th>Median GPU</th><th>Draws</th><th>Triangles</th></tr>
+<tr><td>Forest, day, all six coats nearby</td><td>60</td><td>16.8 ms</td><td>10.5 ms</td><td>387</td><td>1,241,044</td></tr>
+<tr><td>Forest, night, all six coats nearby</td><td>60</td><td>16.7 ms</td><td>11.1 ms</td><td>388</td><td>1,208,952</td></tr></table></section>
+<p>Headless Chromium on Apple M4, 22 wild creatures, 180 frames per view. The display caps at 60 FPS. In the ordinary opening view, triangles rose from 573,802 after the wildlife phase to 795,512 and draws from 247 to 273. That includes the foraging plants added in between. Phones and weaker graphics were not tested. <a href="performance.json">Raw measurements</a></p>
+<h2>Known limits</h2>
+<ul>
+<li>The game has no running day cycle, so night is only visible in the lab and gallery.</li>
+<li>Creatures have no sleeping state yet, so there is no sleeping effect level.</li>
+<li>Fear dims particles and halos only. Golden's shimmer and Moonlight's glow are shared by every creature of that coat and stay constant.</li>
+<li>Albino's translucent ears are an approximation in the shader, not true light passing through.</li>
+<li>All models are built in code. Individual fur, sculpted folds and smooth skinned joints would need a modelled and rigged Leafbun from a character artist, with one ear and tail set per coat.</li>
+</ul>
+<script>
+const photo=document.getElementById('photo'),full=document.getElementById('full'),nav=document.getElementById('gallery')
+nav.onclick=e=>{const b=e.target.closest('button');if(!b)return
+for(const x of nav.children)x.removeAttribute('aria-pressed')
+b.setAttribute('aria-pressed','true');photo.src=full.href=b.dataset.file+'.png';photo.alt=b.textContent}
+</script></body></html>
