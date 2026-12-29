@@ -1,0 +1,101 @@
+﻿<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menatang · Mobile gameplay review</title>
+<style>
+* {box-sizing:border-box}
+body {margin:auto;max-width:1560px;padding:clamp(16px,4vw,64px);background:#102f28;color:#fff6da;font:16px/1.55 system-ui,sans-serif}
+h1,h2 {font-family:Georgia,serif;line-height:1.12;color:#ffdc90}
+h1 {font-size:clamp(34px,5vw,64px);margin:16px 0}
+h2 {margin:2em 0 .7em}
+p {max-width:77ch}
+a {color:#ffdc90;text-underline-offset:4px}
+section {display:grid;grid-template-columns:1fr 1fr;gap:24px}
+figure {margin:0}
+img {width:100%;border-radius:14px;border:1px solid #efcb8277;display:block}
+#portrait img {max-width:310px}
+figcaption {color:#c5dfcd;margin:.55em 0}
+table {border-collapse:collapse}
+td,th {text-align:left;padding:10px 15px 10px 0;border-bottom:1px solid #ffdc9044}
+@media(max-width:760px){section {grid-template-columns:1fr} table {font-size:12px;table-layout:fixed;width:100%;overflow-wrap:anywhere} td,th {padding-right:3px}}
+</style>
+<header>MENATANG &nbsp; / &nbsp; GREENLEAF FOREST</header>
+<h1>Mobile gameplay review</h1>
+<p>These screenshots come from the running Babylon.js game in desktop browsers with touch emulation on Windows. Select an image for the original PNG.</p>
+<p><a href="../../">Play Menatang</a> &nbsp; · &nbsp; <a href="#forest">Controls</a> &nbsp; · &nbsp; <a href="#befriended">Celebration</a> &nbsp; · &nbsp; <a href="#portrait">Rotation</a></p>
+<h2>Forest performance</h2>
+<table>
+<tr><th>Browser</th><th>Viewport</th><th>FPS</th><th>P95</th><th>Draws</th></tr>
+<tr><td>Chrome 159</td><td>844 × 390</td><td>60.0</td><td>16.8 ms</td><td>124</td></tr>
+<tr><td>WebKit 27.2</td><td>667 × 320</td><td>28.2</td><td>46 ms</td><td>116</td></tr>
+</table>
+<p>Each run sampled 180 frames at the initial forest view after 60 warmup frames, with device scale factor 2 and automatic mobile quality. P95 is the 95th percentile frame time. Draw counts are medians per frame. These figures describe this Windows test machine only.</p>
+<p>The test stages positions near a berry plant and a Leafbun, then advances the simulation between taps. Trust, hunger, taming rolls and ownership use the game rules. The test uses a seeded session without saved progress. Chrome also tested simultaneous movement and camera rotation.</p>
+<p>Physical Android Chrome and iOS Safari still need checks for sustained performance, system edge gestures, keyboard placement and real safe areas.</p>
+<h2 id="title">Play Game</h2>
+<section>
+<figure><a href="title.png"><img loading="lazy" src="title.png" alt="Play Game in Chrome"></a><figcaption>Chrome · 844 × 390</figcaption></figure>
+<figure><a href="webkit/title.png"><img loading="lazy" src="webkit/title.png" alt="Play Game in WebKit"></a><figcaption>WebKit · 667 × 320</figcaption></figure>
+</section>
+<h2 id="loading">Entering Greenleaf Forest</h2>
+<section>
+<figure><a href="loading.png"><img loading="lazy" src="loading.png" alt="Entering Greenleaf Forest in Chrome"></a><figcaption>Chrome · 844 × 390</figcaption></figure>
+<figure><a href="webkit/loading.png"><img loading="lazy" src="webkit/loading.png" alt="Entering Greenleaf Forest in WebKit"></a><figcaption>WebKit · 667 × 320</figcaption></figure>
+</section>
+<h2 id="forest">Exploration</h2>
+<section>
+<figure><a href="forest.png"><img loading="lazy" src="forest.png" alt="Exploration in Chrome"></a><figcaption>Chrome · 844 × 390</figcaption></figure>
+<figure><a href="webkit/forest.png"><img loading="lazy" src="webkit/forest.png" alt="Exploration in WebKit"></a><figcaption>WebKit · 667 × 320</figcaption></figure>
+</section>
+<h2 id="backpack">Backpack</h2>
+<section>
+<figure><a href="backpack.png"><img loading="lazy" src="backpack.png" alt="Backpack in Chrome"></a><figcaption>Chrome · 844 × 390</figcaption></figure>
+<figure><a href="webkit/backpack.png"><img loading="lazy" src="webkit/backpack.png" alt="Backpack in WebKit"></a><figcaption>WebKit · 667 × 320</figcaption></figure>
+</section>
+<h2 id="gather">Gathering</h2>
+<section>
+<figure><a href="gather.png"><img loading="lazy" src="gather.png" alt="Gathering in Chrome"></a><figcaption>Chrome · 844 × 390</figcaption></figure>
+<figure><a href="webkit/gather.png"><img loading="lazy" src="webkit/gather.png" alt="Gathering in WebKit"></a><figcaption>WebKit · 667 × 320</figcaption></figure>
+</section>
+<h2 id="offer">Offering a berry</h2>
+<section>
+<figure><a href="offer.png"><img loading="lazy" src="offer.png" alt="Offering a berry in Chrome"></a><figcaption>Chrome · 844 × 390</figcaption></figure>
+<figure><a href="webkit/offer.png"><img loading="lazy" src="webkit/offer.png" alt="Offering a berry in WebKit"></a><figcaption>WebKit · 667 × 320</figcaption></figure>
+</section>
+<h2 id="feed">Hand feeding</h2>
+<section>
+<figure><a href="feed.png"><img loading="lazy" src="feed.png" alt="Hand feeding in Chrome"></a><figcaption>Chrome · 844 × 390</figcaption></figure>
+<figure><a href="webkit/feed.png"><img loading="lazy" src="webkit/feed.png" alt="Hand feeding in WebKit"></a><figcaption>WebKit · 667 × 320</figcaption></figure>
+</section>
+<h2 id="pet">Petting</h2>
+<section>
+<figure><a href="pet.png"><img loading="lazy" src="pet.png" alt="Petting in Chrome"></a><figcaption>Chrome · 844 × 390</figcaption></figure>
+<figure><a href="webkit/pet.png"><img loading="lazy" src="webkit/pet.png" alt="Petting in WebKit"></a><figcaption>WebKit · 667 × 320</figcaption></figure>
+</section>
+<h2 id="tame">Befriend</h2>
+<section>
+<figure><a href="tame.png"><img loading="lazy" src="tame.png" alt="Befriend in Chrome"></a><figcaption>Chrome · 844 × 390</figcaption></figure>
+<figure><a href="webkit/tame.png"><img loading="lazy" src="webkit/tame.png" alt="Befriend in WebKit"></a><figcaption>WebKit · 667 × 320</figcaption></figure>
+</section>
+<h2 id="befriended">New friend</h2>
+<section>
+<figure><a href="befriended.png"><img loading="lazy" src="befriended.png" alt="New friend in Chrome"></a><figcaption>Chrome · 844 × 390</figcaption></figure>
+<figure><a href="webkit/befriended.png"><img loading="lazy" src="webkit/befriended.png" alt="New friend in WebKit"></a><figcaption>WebKit · 667 × 320</figcaption></figure>
+</section>
+<h2 id="companion">Active companion</h2>
+<section>
+<figure><a href="companion.png"><img loading="lazy" src="companion.png" alt="Active companion in Chrome"></a><figcaption>Chrome · 844 × 390</figcaption></figure>
+<figure><a href="webkit/companion.png"><img loading="lazy" src="webkit/companion.png" alt="Active companion in WebKit"></a><figcaption>WebKit · 667 × 320</figcaption></figure>
+</section>
+<h2 id="collection">Collection</h2>
+<section>
+<figure><a href="collection.png"><img loading="lazy" src="collection.png" alt="Collection in Chrome"></a><figcaption>Chrome · 844 × 390</figcaption></figure>
+<figure><a href="webkit/collection.png"><img loading="lazy" src="webkit/collection.png" alt="Collection in WebKit"></a><figcaption>WebKit · 667 × 320</figcaption></figure>
+</section>
+<h2 id="portrait">Portrait pause</h2>
+<section>
+<figure><a href="portrait.png"><img loading="lazy" src="portrait.png" alt="Portrait pause in Chrome"></a><figcaption>Chrome · 390 × 844</figcaption></figure>
+<figure><a href="webkit/portrait.png"><img loading="lazy" src="webkit/portrait.png" alt="Portrait pause in WebKit"></a><figcaption>WebKit · 390 × 844</figcaption></figure>
+</section>
+</html>

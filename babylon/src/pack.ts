@@ -51,7 +51,7 @@ export class Pack {
     this.amount = 1
     if (!this.game.bag.at(this.chosen)) this.chosen = this.game.bag.stacks[0]?.slot ?? 0
   }
-  html() {
+  html(mobile = false) {
     const g = this.game,
       bag = g.bag
     const chips = [null, ...categories]
@@ -98,7 +98,9 @@ export class Pack {
       '</div><div class="detail">' +
       this.detail() +
       '</div>' +
-      '<div class="shelf"><span>Hotbar<small>Drag items here, or choose one and press 1–8. Drag out to remove.</small></span>' +
+      '<div class="shelf"><span>Hotbar<small>' +
+      (mobile ? 'Tap a slot to assign the selected item' : 'Drag items here, or choose one and press 1–8') +
+      '. Drag out to remove.</small></span>' +
       '<div class="bar">' +
       shortcuts(g) +
       '</div></div><p class="said" role="status">' +
@@ -199,6 +201,7 @@ export class Pack {
 
 // Pointer based dragging, so that it works with a mouse, pen or finger.
 export function dragging(pack: Pack, changed: () => void, signal: AbortSignal) {
+  let pointer: number | undefined
   let from: HTMLElement | null = null,
     ghost: HTMLElement | null = null,
     x = 0,
@@ -207,15 +210,18 @@ export function dragging(pack: Pack, changed: () => void, signal: AbortSignal) {
   const place = (n: HTMLElement) =>
     n.dataset.slot !== undefined ? { slot: Number(n.dataset.slot) } : { hot: Number(n.dataset.hot) }
   const stop = () => {
+    pointer = undefined
     ghost?.remove()
     from = ghost = null
   }
   document.addEventListener(
     'pointerdown',
     (e) => {
-      stop()
+      if (pointer !== undefined) return
       const node = e.button ? null : cell(e.target as Element)
       if (!node?.querySelector('svg')) return
+      if (e.pointerType === 'touch' && node.closest('#hotbar')) return
+      pointer = e.pointerId
       from = node
       x = e.clientX
       y = e.clientY
@@ -226,7 +232,7 @@ export function dragging(pack: Pack, changed: () => void, signal: AbortSignal) {
   document.addEventListener(
     'pointermove',
     (e) => {
-      if (!from) return
+      if (!from || pointer !== e.pointerId) return
       if (!ghost) {
         if (Math.hypot(e.clientX - x, e.clientY - y) < 6) return
         ghost = document.createElement('div')
@@ -242,6 +248,7 @@ export function dragging(pack: Pack, changed: () => void, signal: AbortSignal) {
   document.addEventListener(
     'pointerup',
     (e) => {
+      if (pointer !== e.pointerId) return
       if (from && ghost) {
         const start = place(from)
         ghost.remove()
@@ -253,5 +260,13 @@ export function dragging(pack: Pack, changed: () => void, signal: AbortSignal) {
     },
     { signal },
   )
-  document.addEventListener('pointercancel', stop, { signal })
+  document.addEventListener(
+    'pointercancel',
+    (e) => {
+      if (e.pointerId === pointer) stop()
+    },
+    { signal },
+  )
+  for (const event of ['blur', 'pagehide', 'resize']) window.addEventListener(event, stop, { signal })
+  document.addEventListener('visibilitychange', stop, { signal })
 }

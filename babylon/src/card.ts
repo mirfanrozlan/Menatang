@@ -1,3 +1,4 @@
+import { touchActions } from './touch'
 import { CREATURES } from '../../js/data.js'
 import { accent, actions, coat, learned, liking, moods, odds, portrait, response, stage, stages, tip, type Act } from './encounter'
 import { itemOf } from './items'
@@ -62,12 +63,14 @@ export class Card {
     // Keep the old words while the row folds away.
     if (html) this.set(name, html, () => (this.q('.fold.' + name + ' > div').innerHTML = html))
   }
-  update(g: Game, open: boolean, details: boolean) {
+  update(g: Game, open: boolean, details: boolean, mobile = false) {
     const quiet = open || g.riding
     const w = quiet ? undefined : g.focus
     this.root.classList.toggle('on', !!w?.mind)
-    this.act(quiet ? [] : actions(g))
-    const line = w?.mind ? tip(g, w) : ''
+    this.act(open ? [] : mobile ? touchActions(g, actions(g)) : actions(g))
+    this.root.classList.toggle('expanded', details)
+    const help = w?.mind ? tip(g, w) : ''
+    const line = mobile ? help.split(' \u00b7 ')[0] : help
     this.hint.classList.toggle('on', !!line)
     if (line && this.hint.textContent !== line) this.hint.textContent = line
     if (w?.mind) this.fill(g, w, details)

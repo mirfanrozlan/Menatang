@@ -1,3 +1,4 @@
+import { touchControls, touchDevice } from './touch'
 import { landscapeGate } from '../../js/landscape.js'
 import { Welcome } from './welcome'
 import { orbit } from './camera'
@@ -32,14 +33,16 @@ const coats = registry.C001.looks.map((l) => l.value)
 // Each is one awaited step below, so the title screen can draw between them.
 const stages = 6 + coats.length
 
-const startingQuality = (): Quality => (innerWidth < 900 ? 'Medium' : 'High')
-function fit(engine: Engine, quality: Quality) {
+const mobile = touchDevice()
+document.body.classList.toggle('touch', mobile)
+const startingQuality = (): Quality => (mobile ? 'Low' : innerWidth < 900 ? 'Medium' : 'High')
+function fit(engine: Engine, quality: Quality, scale = 1) {
   const dpr = Math.min(
     devicePixelRatio,
     quality === 'High' ? 1.6 : quality === 'Medium' ? 1.16 : 1,
     Math.sqrt((quality === 'High' ? 3000000 : quality === 'Medium' ? 1800000 : 950000) / (innerWidth * innerHeight)),
   )
-  engine.setHardwareScalingLevel(1 / dpr)
+  engine.setHardwareScalingLevel(1 / (dpr * scale))
   engine.resize()
 }
 
@@ -116,9 +119,13 @@ async function build(
   const animals = new Map<Animal, ReturnType<Cast['make']>>()
 
   let quality = startingQuality()
+  let scale = 1,
+    frames = 0,
+    sample = 0,
+    automatic = mobile
   function resize() {
     cam.wide = clamp(innerWidth / innerHeight / 1.5, 0.3, 1)
-    fit(engine, quality)
+    fit(engine, quality, scale)
   }
   function graphics(q: Quality) {
     quality = q
@@ -126,6 +133,8 @@ async function build(
     resize()
   }
   function cycle() {
+    automatic = false
+    scale = 1
     graphics(quality === 'High' ? 'Medium' : quality === 'Medium' ? 'Low' : 'High')
     game.toast('Graphics · ' + quality)
   }
@@ -147,9 +156,7 @@ async function build(
     if (m.kind === 'fed') updateHearts.burst(m.w, 2)
     if (m.kind === 'tamed' && m.record) {
       welcome.open(m.record,m.w)
-      keys.clear()
-      jump=false
-      drag=null
+      reset()
     }
   }
   if (typeof __WILDLIFE_LAB__ !== 'undefined' && __WILDLIFE_LAB__) {
@@ -166,6 +173,39 @@ async function build(
     travel = 0,
     pressed = 0
   let rotation: HTMLDialogElement | undefined
+  function look(dx: number, dy: number) {
+    cam.touched = game.time
+    cam.yaw -= dx * 0.006
+    cam.pitch = clamp(cam.pitch + dy * 0.005, -0.15, 1.3)
+  }
+  const allowed = () => ready && !document.hidden && !rotation?.open && !welcome.active && !hud.modal.open
+  const pad = mobile
+    ? touchControls(
+        canvas,
+        signal,
+        allowed,
+        look,
+        () => {
+          jump = true
+        },
+        () => game.soft,
+      )
+    : undefined
+  function reset() {
+    keys.clear()
+    jump = false
+    drag = null
+    pad?.reset()
+    frames = sample = 0
+  }
+  for (const event of ['blur', 'pagehide', 'pageshow', 'resize', 'orientationchange'])
+    addEventListener(event, reset, { signal })
+  document.addEventListener('visibilitychange', reset, { signal })
+  window.visualViewport?.addEventListener('resize', resize, { signal })
+  if (mobile) {
+    for (const name of ['gesturestart', 'gesturechange'])
+      document.addEventListener(name, (e) => e.preventDefault(), { signal, passive: false })
+  }
   addEventListener(
     'keydown',
     (e) => {
@@ -186,18 +226,10 @@ async function build(
     { signal },
   )
   addEventListener('keyup', (e) => keys.delete(e.code), { signal })
-  addEventListener(
-    'blur',
-    () => {
-      keys.clear()
-      jump = false
-      drag = null
-    },
-    { signal },
-  )
   canvas.addEventListener(
     'pointerdown',
     (e) => {
+      if(e.pointerType==='touch'||!allowed())return
       drag = e.pointerId
       lastX = e.clientX
       lastY = e.clientY
@@ -212,9 +244,7 @@ async function build(
     (e) => {
       if (e.pointerId !== drag) return
       travel += Math.abs(e.clientX - lastX) + Math.abs(e.clientY - lastY)
-      cam.touched = game.time
-      cam.yaw -= (e.clientX - lastX) * 0.006
-      cam.pitch = clamp(cam.pitch + (e.clientY - lastY) * 0.005, -0.15, 1.3)
+      look(e.clientX-lastX,e.clientY-lastY)
       lastX = e.clientX
       lastY = e.clientY
     },
@@ -230,8 +260,8 @@ async function build(
   )
   canvas.addEventListener(
     'lostpointercapture',
-    () => {
-      drag = null
+    (e) => {
+      if(e.pointerId===drag)drag = null
     },
     { signal },
   )
@@ -308,21 +338,34 @@ async function build(
     if (document.hidden || rotation?.open) return
     const dt = clamp(engine.getDeltaTime() * 0.001, 0.001, 0.05)
     welcome.tick(dt)
-    if (ready && !hud.modal.open && !welcome.active) game.update(dt, keys, jump)
-    else keys.clear()
+    if (allowed()) {
+      game.update(dt, keys, jump, pad?.motion)
+      if (automatic) {
+        sample += engine.getDeltaTime()
+        if (++frames >= 90) {
+          const ms = sample / frames
+          const next = ms > 37 ? Math.max(0.72, scale - 0.1) : ms < 21 ? Math.min(1, scale + 0.05) : scale
+          if (next !== scale) {
+            scale = next
+            resize()
+          }
+          frames = sample = 0
+        }
+      }
+    } else reset()
     jump = false
-    signatures.night=game.conditions.time==='night'
-    signatures.quality=quality
+    signatures.night = game.conditions.time === 'night'
+    signatures.quality = quality
     drawActors(hud.modal.open ? 0 : dt)
-    signatures.draw(hud.modal.open?0:dt)
-    updateWares(game, player.palm)
+    signatures.draw(hud.modal.open ? 0 : dt)
+    updateWares(game, player.palm, mobile && quality === 'Low' ? 30 : 48)
     updateHearts.draw(game, hud.modal.open ? 0 : dt)
     const view = orbit(game, dt)
     const eye=new Vector3(view.x,view.y,view.z), aim=new Vector3(p.x,view.aim,p.z)
     welcome.view(eye,aim,dt)
     camera.position.copyFrom(eye)
     camera.setTarget(aim)
-    trees(p.x, p.z, quality)
+    trees(p.x, p.z, quality, mobile && quality === 'Low' ? 80 : 126)
     plants(game.time, p, quality)
     updateLandmarks(game.time)
     const glow=cast.coats.get('golden')
@@ -379,11 +422,7 @@ async function build(
     return Math.min(0.99, ready / scene.meshes.length)
   }
   function enter() {
-    rotation = landscapeGate(() => {
-      keys.clear()
-      jump = false
-      drag = null
-    }, signal) as HTMLDialogElement
+    rotation = landscapeGate(reset, signal) as HTMLDialogElement
     engine.runRenderLoop(loop)
   }
   return { enter, prepared, dispose, opening: () => (cam.arm = 4.4) }
@@ -401,7 +440,7 @@ async function start() {
   const loopback = ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname)
   const lab = typeof __WILDLIFE_LAB__ !== 'undefined' && __WILDLIFE_LAB__
   const compare = loopback && query.has('compare')
-  const direct = lab || compare // test builds skip the title
+  const direct = lab || (compare && !query.has('title')) // test builds skip the title
   const loading = document.getElementById('loading')!
   const screen = new StartScreen()
   if (direct) {
@@ -425,7 +464,7 @@ async function start() {
     const rotation = landscapeGate(() => {}, waiting.signal) as HTMLDialogElement
     const title = titleScene(engine)
     const resize = () => fit(engine, startingQuality())
-    title.quality('Medium') // its shadow map covers a small area, so 1024 is ample
+    title.quality(mobile?'Low':'Medium') // its shadow map covers a small area, so 1024 is ample
     resize()
     addEventListener('resize', resize)
     while (!title.ready()) await screen.frame()

@@ -235,19 +235,19 @@ export function wares(light: Lighting) {
       m.rotation.y = isSignature(p.item) ? Math.PI / 2 - a : a
       return { m, flame }
     })
-    return (g: Game) => {
+    return (g: Game, range: number) => {
       const d = dist(p, g.p),
-        on = d < 48 && g.available(p)
-      stem?.setEnabled(d < 48)
+        on = d < range && g.available(p)
+      stem?.setEnabled(d < range)
       for (const { m, flame } of parts) {
         m.setEnabled(on)
         if (isSignature(p.item)) flame?.setEnabled(on && d < 14)
       }
     }
   }
-  return (game: Game, palm: TransformNode) => {
+  return (game: Game, palm: TransformNode, range = 48) => {
     plots ??= game.plants.map(plot)
-    for (const update of plots) update(game)
+    for (const update of plots) update(game, range)
     const want = game.held?.id
     if (held && held.id !== want) {
       remove(held)
@@ -265,7 +265,7 @@ export function wares(light: Lighting) {
     if (held?.id === 'lantern') held.flame?.setEnabled(game.lit)
     const here = new Set<number>()
     for (const d of game.drops) {
-      if (dist(d, game.p) > 42) continue
+      if (dist(d, game.p) > Math.min(range, 42)) continue
       here.add(d.id)
       const existing = lying.get(d.id)
       if (existing) {

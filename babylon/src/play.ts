@@ -539,14 +539,15 @@ export class Game {
     if (def.cooldown) this.waits.set(def.id, { until: this.time + def.cooldown, total: def.cooldown })
   }
   // Give held food to whoever is closest: a wild creature or the partner.
-  serve(food: Food) {
+  nearbyDiner() {
     const range = (w: Animal) =>
       registry[w.id].handFeed && w.mind
         ? w.mind.nature.zones.hand + 0.6
         : 3 + CREATURES[w.id].size * w.identity.scale * 1.2
-    const near = this.wild
-      .filter((w) => dist(w, this.p) < range(w))
-      .sort((a, b) => dist(a, this.p) - dist(b, this.p))[0]
+    return this.wild.filter((w) => dist(w, this.p) < range(w)).sort((a, b) => dist(a, this.p) - dist(b, this.p))[0]
+  }
+  serve(food: Food) {
+    const near = this.nearbyDiner()
     if (near && registry[near.id].handFeed) return this.offer(near)
     if (near) {
       const before = near.trust
@@ -564,6 +565,10 @@ export class Game {
   }
   // ---- items in the world
   // Put part of a stack on the ground nearby. Fails without losing anything.
+  placement() {
+    if (!this.riding && this.p.grounded && this.drops.filter((d) => d.by !== 'world').length < 40)
+      return this.clearing()
+  }
   drop(slot: number, qty: number) {
     const stack = this.bag.at(slot),
       def = stack && itemOf(stack.id)
@@ -572,8 +577,8 @@ export class Game {
       this.toast(def.keep)
       return false
     }
-    const at = this.clearing()
-    if (this.riding || !this.p.grounded || !at || this.drops.filter((d) => d.by !== 'world').length >= 40) {
+    const at = this.placement()
+    if (!at) {
       this.toast(this.riding ? 'Dismount to drop items' : 'There is no room to drop that here')
       return false
     }
@@ -750,17 +755,23 @@ export class Game {
     this.petBlend = this.riding ? 0 : this.petBlend + (Number(this.petTime > 0) - this.petBlend) * clamp(dt * 8)
     if (this.petBlend < 0.01) this.petBlend = 0
   }
+  private mountIssue() {
+    if (!this.partner || this.active?.id !== 'C002') return 'Choose Barkhorn as your partner first'
+    if (this.active.bond < MOUNTS.C002.bond) return 'Feed Barkhorn to reach Bond 3'
+    if (!this.state.gear.includes('I006')) return 'Finish Growing Bond for a saddle'
+    if (dist(this.partner, this.p) > 7 || this.energy < 10) return 'Wait for Barkhorn to catch up and rest'
+  }
+  canMount() {
+    return !this.mountIssue()
+  }
   mount() {
     if (this.riding) {
       this.riding = false
       this.boost = 0
       return
     }
-    if (!this.partner || this.active?.id !== 'C002') return this.toast('Choose Barkhorn as your partner first')
-    if (this.active.bond < MOUNTS.C002.bond) return this.toast('Feed Barkhorn to reach Bond 3')
-    if (!this.state.gear.includes('I006')) return this.toast('Finish Growing Bond for a saddle')
-    if (dist(this.partner, this.p) > 7 || this.energy < 10)
-      return this.toast('Wait for Barkhorn to catch up and rest')
+    const issue = this.mountIssue()
+    if (issue) return this.toast(issue)
     this.riding = true
     this.state.stats.ridden++
   }
@@ -770,21 +781,28 @@ export class Game {
     this.boost = 3
     this.cooldown = ABILITIES.C002.cd
   }
-  update(dt: number, keys: Set<string>, jump: boolean) {
+  update(dt: number, keys: Set<string>, jump: boolean, stick?: { side: number; front: number; sprint: boolean }) {
     this.time += dt
     this.boost = Math.max(0, this.boost - dt)
     this.cooldown = Math.max(0, this.cooldown - dt)
     const p = this.p,
       yaw = this.cam.yaw
     const side =
-      Number(keys.has('KeyD') || keys.has('ArrowRight')) - Number(keys.has('KeyA') || keys.has('ArrowLeft'))
-    const front = Number(keys.has('KeyW') || keys.has('ArrowUp')) - Number(keys.has('KeyS') || keys.has('ArrowDown'))
+      (stick?.side ?? 0) +
+      Number(keys.has('KeyD') || keys.has('ArrowRight')) -
+      Number(keys.has('KeyA') || keys.has('ArrowLeft'))
+    const front =
+      (stick?.front ?? 0) +
+      Number(keys.has('KeyW') || keys.has('ArrowUp')) -
+      Number(keys.has('KeyS') || keys.has('ArrowDown'))
     const len = Math.hypot(side, front)
-    const x = (Math.cos(yaw) * side - Math.sin(yaw) * front) / (len || 1)
-    const z = (-Math.sin(yaw) * side - Math.cos(yaw) * front) / (len || 1)
+    const x = (Math.cos(yaw) * side - Math.sin(yaw) * front) / Math.max(1, len)
+    const z = (-Math.sin(yaw) * side - Math.cos(yaw) * front) / Math.max(1, len)
     this.stroke(dt, !!len || jump)
     p.sprint =
-      !!len && (keys.has('ShiftLeft') || keys.has('ShiftRight')) && (this.riding ? this.energy > 0 : p.stamina > 1)
+      !!len &&
+      (stick?.sprint || keys.has('ShiftLeft') || keys.has('ShiftRight')) &&
+      (this.riding ? this.energy > 0 : p.stamina > 1)
     const speed =
       (this.riding ? 7.5 * MOUNTS.C002.speed : this.soft && !p.sprint ? 2 : 6) *
       (p.sprint ? (this.riding ? 1.45 : 1.6) : 1) *

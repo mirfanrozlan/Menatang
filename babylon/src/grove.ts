@@ -237,12 +237,12 @@ export function grove(light: Lighting, f: Forest) {
   let lastX = Infinity,
     lastZ = Infinity,
     lastQ = ''
-  return (x: number, z: number, quality: string) => {
+  return (x: number, z: number, quality: string, range = 126) => {
     if (quality === lastQ && (lastX - x) ** 2 + (lastZ - z) ** 2 < 9) return
     lastX = x
     lastZ = z
     lastQ = quality
     const near = quality === 'High' ? 42 : quality === 'Medium' ? 32 : 21
-    for (const t of stands) t.select(x, z, near, 126)
+    for (const t of stands) t.select(x, z, near, range)
   }
 }

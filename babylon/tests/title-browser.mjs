@@ -1,6 +1,6 @@
 // Welcome screen to gameplay, including failures. Run after npm run build.
 // CAPTURE_DIR=<folder> also saves screenshots and, with Playwright's ffmpeg, a video.
-import { chromium } from 'playwright'
+import { chromium, webkit } from 'playwright'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { readFile, mkdir } from 'node:fs/promises'
@@ -25,7 +25,7 @@ const server = createServer(async (req, res) => {
 server.listen(0, '127.0.0.1')
 await once(server, 'listening')
 const url = `http://127.0.0.1:${server.address().port}/Menatang/`
-const browser = await chromium.launch({
+const browser = process.argv.includes('--webkit') ? await webkit.launch() : await chromium.launch({
   channel: process.platform === 'win32' && !process.env.CHROMIUM_PATH ? 'chrome' : undefined,
   executablePath: process.env.CHROMIUM_PATH,
 })
@@ -52,7 +52,7 @@ const moving = async (page) => {
   return !a.equals(await page.screenshot({ clip: { x: 0, y: 380, width: 380, height: 330 } }))
 }
 
-try {
+async function checkTitle() {
   {
     // The full journey.
     const { context, page, errors } = await open(out ? { recordVideo: { dir: out, size } } : {})
@@ -211,6 +211,12 @@ try {
     await context.close()
     console.log('Phone rotation passed')
   }
+}
+try {
+  if (process.argv.includes('--mobile')) {
+    const { checkMobile } = await import('./mobile-browser.mjs')
+    await checkMobile(browser, url, out)
+  } else await checkTitle()
 } finally {
   await browser.close()
   server.close()

@@ -125,6 +125,7 @@ function details(i: Identity) {
   )
 }
 export class Hud {
+  private readonly mobile = document.body.classList.contains('touch')
   order = 'date'
   game: Game
   modal: HTMLDialogElement
@@ -180,6 +181,8 @@ export class Hud {
           if (slot !== undefined) {
             this.pack.chosen = Number(slot)
             this.pack.amount = 1
+          } else if (hot !== undefined && this.mobile) {
+            this.pack.assign(Number(hot))
           } else if (hot !== undefined) {
             const found = game.bag.stacks.find((s) => s.id === game.bar.slots[Number(hot)])
             if (found) this.pack.chosen = found.slot!
@@ -273,6 +276,11 @@ export class Hud {
     let html = ''
     if (panel === 'KeyH') {
       html =
+        (this.mobile ?
+        row('Move', 'Drag the left stick. Tap Sprint to toggle running or Soft to approach quietly.') +
+        row('Look', 'Drag the right side of the forest to turn the camera.') +
+        row('Items', 'Tap a slot to hold its item. Tap again for empty hands. Drag items in your bag to arrange shortcuts.') +
+        row('Creatures', 'Approach gently. Tap an available action to feed, pet or befriend. Tap the portrait for details.') :
         row('WASD or arrows', 'Move relative to the camera') +
         row('Drag · Scroll', 'Orbit · Zoom') +
         row('Shift · Space', 'Sprint · Jump') +
@@ -284,9 +292,9 @@ export class Hud {
         row('F', 'Pet a trusting creature or your partner, with empty hands') +
         row('T', 'Set down one of the held item') +
         row('V · B', 'Observe closely · Befriend') +
-        row('R · Q', 'Ride Barkhorn · Forest Sprint') +
-        row('G · Graphics', this.quality(), 'quality', 'Change') +
-        row('P · Performance', this.stats ? 'Visible' : 'Hidden', 'stats', 'Toggle') +
+        row('R · Q', 'Ride Barkhorn · Forest Sprint')) +
+        row(this.mobile ? 'Graphics' : 'G · Graphics', this.quality(), 'quality', 'Change') +
+        row(this.mobile ? 'Performance' : 'P · Performance', this.stats ? 'Visible' : 'Hidden', 'stats', 'Toggle') +
         '<p>' +
         g.storageStatus +
         '. Other progress lasts until you reload.</p>'
@@ -358,7 +366,7 @@ export class Hud {
           })
           .join('') || '<p>Approach a wild creature and offer it food.</p>'
     }
-    if (panel === 'KeyI') html = this.pack.html()
+    if (panel === 'KeyI') html = this.pack.html(this.mobile)
     const w = this.target
     if (panel === 'tame' && w) {
       html =
@@ -394,7 +402,8 @@ export class Hud {
     text('objective', objective[s.story.i] ?? 'Forest objectives complete')
     text('progress', g.progress)
     el('symbol').setAttribute('href', s.story.i === 0 ? '#berry' : '#paw')
-    this.card.update(g, this.modal.open, this.watching)
+    if (this.mobile && !g.focus) this.watching = false
+    this.card.update(g, this.modal.open, this.watching, this.mobile)
     const bar = shortcuts(g)
     if (bar !== this.bar) el('hotbar').innerHTML = this.bar = bar
     for (const node of el('hotbar').querySelectorAll<HTMLElement>('[data-cool]'))
@@ -402,7 +411,7 @@ export class Hud {
     const action = g.interact()
     const prompt = el('prompt')
     // Beside a creature, the action bar carries this as well.
-    prompt.hidden = !action || !!action.wild || !!g.focus || this.modal.open
+    prompt.hidden = this.mobile || !action || !!action.wild || !!g.focus || this.modal.open
     if (action && prompt.dataset.label !== action.label) {
       prompt.innerHTML = '<kbd>E</kbd>' + action.label
       prompt.dataset.label = action.label
@@ -421,6 +430,8 @@ export class Hud {
         : '',
     )
     el('stats').hidden = !this.stats
+    el('quiet').setAttribute('aria-pressed', String(g.soft))
+    el('quiet').hidden = g.riding
     el('soft').setAttribute('aria-pressed', String(g.soft))
     minimap(g)
     this.inspect()
