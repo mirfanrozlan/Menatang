@@ -1,5 +1,7 @@
 # Greenleaf Forest · Phase 2
 
+> **Historical report.** The Babylon.js version is now the main game and the original Three.js game has been removed. Its source remains in git at commit `60a96f4`.
+
 [Compare eight matched views](greenleaf/index.html) · [Original visual audit and roadmap](visual-audit.md)
 
 | Arrival after Phase 1 | Arrival after Phase 2 |
@@ -22,9 +24,9 @@ Pines have layered, uneven skirts. Oaks have tapered branches and overlapping cr
 
 | File | Change |
 | --- | --- |
-| [js/greenleaf.js](../js/greenleaf.js) | Generates the trail texture, tree and crop meshes, wildflowers, stones and grass. Trail paint and plant exclusion use the same curves. Small details sit on the visible terrain triangles at each resolution. Instanced groups of trees, grass and leafy plants are split into spatial cells for culling. |
-| [js/world.js](../js/world.js) | Applies the forest palette and passes the existing tree, rock and flower positions into the new module. Preserves the original map generator's sample order and uses separate seeds for added decoration. Each crop type shares a mesh template and each node retains independent visibility. |
-| [js/models.js](../js/models.js) | Adds height-dependent wind for whole trees. Trunks stay planted as crowns sway with the existing animation clock. |
+| [js/greenleaf.js](https://github.com/mirfanrozlan/Menatang/blob/60a96f4/js/greenleaf.js) | Generates the trail texture, tree and crop meshes, wildflowers, stones and grass. Trail paint and plant exclusion use the same curves. Small details sit on the visible terrain triangles at each resolution. Instanced groups of trees, grass and leafy plants are split into spatial cells for culling. |
+| [js/world.js](https://github.com/mirfanrozlan/Menatang/blob/60a96f4/js/world.js) | Applies the forest palette and passes the existing tree, rock and flower positions into the new module. Preserves the original map generator's sample order and uses separate seeds for added decoration. Each crop type shares a mesh template and each node retains independent visibility. |
+| [js/models.js](https://github.com/mirfanrozlan/Menatang/blob/60a96f4/js/models.js) | Adds height-dependent wind for whole trees. Trunks stay planted as crowns sway with the existing animation clock. |
 | [docs/greenleaf/](greenleaf/index.html), [docs/lighting/index.html](lighting/index.html), [docs/compare.css](compare.css), [docs/compare.js](compare.js) | Adds the Phase 2 comparison, shares viewer controls and styles, and links both galleries. Four recaptured baseline images matched the Phase 1 files byte for byte and are reused. Keep the docs folder together for offline viewing. |
 | [docs/greenleaf.md](greenleaf.md), [docs/visual-audit.md](visual-audit.md) | This report and a link from the earlier audit. |
 

@@ -114,15 +114,20 @@ function adventurer(kai: boolean) {
       m.oval([s * 0.385, 1.298, -0.408], [0.023, 0.081, 0.081], wool)
     }
   }
+  const boots:Part[]=[]
   for (const s of [-1, 1]) {
+    const thigh = new Model()
+    thigh.tube([0, 0, 0], [0, -0.39, 0], 0.138, 0.11, 0x4e3542, 9)
+    thigh.oval([0,-.36,0],[.116,.118,.116],0x4e3542)
     const leg = new Model()
-    leg.tube([0, 0, 0], [0, -0.49, 0], 0.138, 0.104, 0x4e3542, 9)
     leg.tube([0, -0.37, 0], [0, -0.55, 0], 0.114, 0.12, wool, 9)
     leg.tube([0, -0.476, 0], [0, -0.672, 0], 0.135, 0.125, leather, 10)
     leg.tube([0, -0.469, 0], [0, -0.515, 0], 0.144, 0.144, 0xb96731, 10)
     leg.oval([0, -0.637, 0.05], [0.145, 0.116, 0.201], leather)
     leg.oval([0, -0.704, 0.055], [0.146, 0.063, 0.206], ink)
-    parts.push({ model: leg, pivot: [s * 0.158, 0.756, 0] })
+    for(let i=1;i<leg.pos.length;i+=3) leg.pos[i]+=.36
+    boots.push({model:leg,parent:parts.length,pivot:[0,-.36,0]})
+    parts.push({ model: thigh, pivot: [s * 0.158, 0.756, 0] })
   }
   for (const s of [-1, 1]) {
     const arm = new Model()
@@ -132,7 +137,7 @@ function adventurer(kai: boolean) {
     arm.oval([s * 0.118, -0.516, 0.043], [0.108, 0.137, 0.117], skin)
     parts.push({ model: arm, pivot: [s * 0.319, 1.213, 0] })
   }
-  return parts
+  return [...parts,...boots]
 }
 
 function animal(id: Species) {
@@ -267,7 +272,11 @@ export class Cast {
         root.scaling.y *= 1 + 0.009 * Math.sin(time * 3)
         pieces[0].position.y = lift
         pieces[0].rotation.z = walk * 0.038
-        if (pieces[5]) {
+        if (id==='tamer'||id==='ranger') {
+          pieces[0].rotation.x=pieces[0].position.z=0
+          pieces[3].rotation.y=pieces[3].position.z=pieces[4].position.z=0
+          pieces[5].rotation.x=pieces[6].rotation.x=0
+        } else if (pieces[5]) {
           pieces[5].position.y = this.templates.get(key)![5].pivot[1] + lift
           pieces[5].rotation.z = walk * 0.038
         }
@@ -320,6 +329,20 @@ export class Cast {
         arm.rotation.x += (angle - arm.rotation.x) * k
         arm.rotation.y += (-0.4 + Math.sin(time * 3.5) * (gap === undefined ? 0.16 : 0) - arm.rotation.y) * k
         palm.rotation.x = -arm.rotation.x
+      },
+      // Fold each boot back under the knee and lower the hips by the
+      // lost vertical reach. Keep the near hand raised toward the new friend.
+      crouch:(k:number,scale:number)=>{
+        const bend=k*Math.min(1.29,1.14/scale)
+        const drop=.68*(1-Math.cos(bend))
+        for(let i=0;i<5;i++)pieces[i].position.y-=drop
+        for(let i=1;i<=2;i++){
+          pieces[i].rotation.x=-bend
+          pieces[i+4].rotation.x=bend*2
+        }
+        pieces[3].rotation.x-=k*(1.62+.18*scale)
+        pieces[3].rotation.y=.35*k
+        pieces[4].rotation.x*=1-.72*k
       },
       // Layer a mood over pose(). `yaw` is where the player is, relative to it.
       feel: (dt: number, time: number, mood: Mood, yaw: number, speed: number) => {

@@ -83,29 +83,6 @@ function mushroom() {
   }
   return m
 }
-function bush() {
-  const m = new Model()
-  for (let i = 0; i < 8; i++) {
-    const a = i * 2.4
-    const p = polar([0, 0, 0], a, 0.82 - i * 0.048, 0.44 + i * 0.12)
-    for (let j = 0; j < 3; j++) {
-      const q = polar(p, a + j * 2.1, 0.127, j * 0.094)
-      m.oval(q, [0.139, 0.154, 0.135], 0xc7163e, 8, 5, 0, 0, 0xff5443)
-      m.oval(polar(q, a, 0.096, 0.089), [0.03, 0.034, 0.03], 0xffc59f, 5, 3)
-    }
-    m.leaf(polar(p, a, 0.02, 0.285), a, 0.28, 0.16, 0.125, 0x388338, 0xb5e64b)
-  }
-  return m
-}
-function root() {
-  const m = new Model()
-  m.oval([0, 0.16, 0], [0.32, 0.43, 0.32], 0xe4581a, 10, 6, 0.19, 0.08, 0xffb834)
-  m.bend = 0.65
-  for (let j = 0; j < 12; j++)
-    m.leaf([-0.03, 0.44, 0], j * 2.4, 0.68 - j * 0.05, 0.43 + j * 0.053, 0.15, 0x297642, 0xabeb47, 0.21)
-  return m
-}
-
 export function meadow(light: Lighting, f: Forest, contacts: (plots: Spot[][]) => void, sites: Spot[] = f.crops) {
   const rand = rng(667)
   const ground = light.paint('Wild gardens', 'PLANT')
@@ -200,28 +177,17 @@ export function meadow(light: Lighting, f: Forest, contacts: (plots: Spot[][]) =
       detail.push({ m, range: [24, 24, 24, 42, 21, 22, 23, 38][i], count: m.thinInstanceCount })
     }
   }
-  const berry = bush().mesh('Sweet Berry', ground),
-    carrot = root().mesh('Crunch Root', ground)
   const foliage = shrub(true).mesh('Berry leaves', ground)
-  const crops = f.crops.map((t) => {
+  f.crops.forEach((t) => {
     if (t.prop === 'bush') {
       const leaves = foliage.clone('Berry leaves')
       leaves.position.set(t.x, t.y, t.z)
       leaves.rotation.y = t.ry
       leaves.freezeWorldMatrix()
     }
-    const src = t.prop === 'bush' ? berry : carrot
-    const m = src.clone(src.name)
-    m.position.set(t.x, t.y, t.z)
-    m.rotation.y = t.ry
-    m.freezeWorldMatrix()
-    light.add(m)
-    return m
   })
   foliage.setEnabled(false)
-  berry.setEnabled(false)
-  carrot.setEnabled(false)
-  return (time: number, player: { x: number; z: number }, quality: Quality) => {
+  return (_time: number, player: { x: number; z: number }, quality: Quality) => {
     const scale = quality === 'Low' ? 0.51 : quality === 'Medium' ? 0.79 : 1
     for (const { m, range, count } of detail) {
       const b = m.getBoundingInfo().boundingSphere
@@ -229,6 +195,5 @@ export function meadow(light: Lighting, f: Forest, contacts: (plots: Spot[][]) =
       m.setEnabled(active)
       if (active && m.name === 'Meadow') m.thinInstanceCount = Math.max(1, Math.floor(count * scale * scale))
     }
-    crops.forEach((m, i) => m.setEnabled(time >= f.crops[i].readyAt))
   }
 }

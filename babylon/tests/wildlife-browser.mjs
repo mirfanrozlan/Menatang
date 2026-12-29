@@ -7,15 +7,18 @@ import { once } from 'node:events'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 
+const welcome=process.argv.includes('--welcome')
+const foods=process.argv.includes('--signature-foods')
 const quick = process.argv.includes('--quick')
 const gallery=process.argv.includes('--gallery')
 const forage = process.argv.includes('--food')
-const out = gallery?'../docs/leafbun':forage ? '../docs/forage' : quick ? '/private/tmp/greenleaf-smoke' : '../docs/wildlife'
+const out = welcome?'../docs/befriended':foods?'../docs/signature-foods':gallery?'../docs/leafbun':forage ? '../docs/forage' : quick ? '/private/tmp/greenleaf-smoke' : '../docs/wildlife'
 await mkdir(out, { recursive: true })
 const server = createServer(async (req, res) => {
   try {
     const path = new URL(req.url, 'http://localhost').pathname
-    if (!/^\/babylon\/(?:index\.html|gallery\.html|style\.css|portraits\/[A-Za-z0-9]+\.png|dist\/(?:gallery\.js|game\.js|lab\.html|lab\.js))$/.test(path)) throw Error()
+    if(path==="/favicon.ico"){res.writeHead(204);res.end();return}
+    if (!/^\/babylon\/(?:index\.html|gallery\.html|style\.css|(?:portraits|food)\/[A-Za-z0-9]+\.png|dist\/(?:gallery\.js|game\.js|lab\.html|lab\.js))$/.test(path)) throw Error()
     const data = await readFile('..' + path)
     res.writeHead(200, {
       'Content-Type': path.endsWith('.png')?'image/png':path.endsWith('.js') ? 'text/javascript' : path.endsWith('.css') ? 'text/css' : 'text/html',
@@ -30,16 +33,17 @@ server.listen(0, '127.0.0.1')
 await once(server, 'listening')
 const url = 'http://127.0.0.1:' + server.address().port + '/babylon/'
 const browser = await chromium.launch({
+  channel: process.platform==='win32'&&!process.env.CHROMIUM_PATH?'chrome':undefined,
   executablePath: process.env.CHROMIUM_PATH,
   args: process.platform === 'darwin' ? ['--use-angle=metal'] : [],
 })
-const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 })
+const page = await browser.newPage({ hasTouch: welcome, viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 })
 const errors = []
 page.on('pageerror', (e) => errors.push(e.message))
 page.on('console', (e) => {
   if (e.type() === 'error' || /GL_INVALID|GL_OUT_OF_MEMORY/.test(e.text())) errors.push(e.text().slice(0, 320))
 })
-page.setDefaultTimeout(7000)
+page.setDefaultTimeout(welcome||foods?60000:7000)
 await page.addInitScript(monitor)
 const go = async (path) => {
   await page.goto(url + path)
@@ -54,7 +58,15 @@ const press = (k) => page.keyboard.press(k)
 const lab = () => press('F8')
 const summary = { browser: browser.version() }
 try {
-  if(gallery){
+  if(welcome){
+    const {checkWelcome}=await import('./welcome-browser.mjs')
+    await checkWelcome({page,url,out})
+    assert.deepEqual(errors,[])
+  }else if(foods){
+    const {checkFoods}=await import('./signature-foods.mjs')
+    await checkFoods({page,url,out})
+    assert.deepEqual(errors,[])
+  }else if(gallery){
     const {checkGallery}=await import('./gallery-browser.mjs')
     await checkGallery({page,browser,summary,url,measure,shot,out})
     assert.deepEqual(errors,[])
@@ -264,7 +276,7 @@ try {
     assert.deepEqual(errors, [])
     console.log('Normal build save, reload, recall and lab isolation passed')
   }
-  await writeFile(out + '/performance.json', JSON.stringify(summary, null, 2) + '\n')
+  if(!foods&&!welcome)await writeFile(out + '/performance.json', JSON.stringify(summary, null, 2) + '\n')
 } finally {
   if (errors.length) console.log(errors.slice(0, 3))
   await browser.close()

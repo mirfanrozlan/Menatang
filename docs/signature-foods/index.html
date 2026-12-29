@@ -1,0 +1,47 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Signature foods | Creature Rancher</title>
+<style>
+* {box-sizing:border-box}
+body {margin:auto;max-width:1560px;padding:3vw;color:#fff3d4;background:#0d302a;font:16px/1.5 system-ui}
+h1,h2 {font-family:Georgia,serif;margin:1em 0 .45em}
+h1 {font-size:clamp(34px,4vw,60px);margin:0}
+h2 {font-size:28px}
+header {color:#f4d78c;text-transform:uppercase;letter-spacing:.16em;font-size:12px}
+p {margin:.4em 0 1.5em;color:#bcdbca}
+section {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+img {display:block;width:100%;border-radius:12px}
+a {color:inherit;text-decoration:none}
+a:focus-visible img,a:hover img {outline:2px solid #f5d581}
+figcaption {margin-top:.5em}
+figure {margin:0}
+</style>
+</head>
+<body>
+<header>Creature Rancher &nbsp; / &nbsp; Greenleaf Forest</header>
+<h1>Signature foods</h1>
+<p>Babylon.js captures from the studio and wildlife lab. Select any image for the full resolution.</p>
+<a href="day.png"><img src="day.png" alt="Daylight lineup of all six foods"></a>
+<main></main>
+<script>
+const add = (name, frames) => {
+  const title = document.createElement('h2')
+  title.textContent = name
+  const grid = document.createElement('section')
+  for (const [file, label] of frames) {
+    const card = document.createElement('figure')
+    card.innerHTML = '<a href="'+file+'.png"><img loading="lazy" src="'+file+'.png" alt="'+name+' '+label+'"><figcaption>'+label+'</figcaption></a>'
+    grid.append(card)
+  }
+  document.querySelector('main').append(title,grid)
+}
+add('Studio and inventory', [['night','Moonlight'],['golden','Golden Fruit close-up'],['inventory','Backpack and hotbar']])
+for (const [id,name] of Object.entries({F001:'Sweet Berry',golden:'Golden Fruit',F002:'Wild Carrot (Crunch Root)',shadowberry:'Shadowberry',spirit:'Spirit Blossom',moonberry:'Moonberry'})) {
+  add(name,[['gather-'+id,'Ready to gather'],['held-'+id,'In hand and on the ground'],['feeding-'+id,'Hand feeding']])
+}
+</script>
+</body>
+</html>

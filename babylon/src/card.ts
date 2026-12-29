@@ -2,7 +2,7 @@ import { CREATURES } from '../../js/data.js'
 import { accent, actions, coat, learned, liking, moods, odds, portrait, response, stage, stages, tip, type Act } from './encounter'
 import { itemOf } from './items'
 import { posture } from './notes'
-import { local, type Animal, type Game, type Moment } from './play'
+import { local, type Animal, type Game } from './play'
 import type { Identity } from './species'
 
 const use = (icon: string) => '<svg aria-hidden="true"><use href="#' + icon + '" /></svg>'
@@ -20,17 +20,14 @@ export class Card {
   private root: HTMLElement
   private bar: HTMLElement
   private hint: HTMLElement
-  private banner: HTMLElement
   private shown?: Animal
   private buttons = new Map<string, HTMLButtonElement>()
-  private bannerUntil = 0
   private cache = new Map<string, string>()
   constructor() {
     const get = (id: string) => document.getElementById(id)!
     this.root = get('creature')
     this.bar = get('actions')
     this.hint = get('tip')
-    this.banner = get('joined')
     this.root.innerHTML =
       '<header class="who"><span class="face"><img alt="" width="64" height="64" /></span><span class="id"><strong></strong><small></small>' +
       '<em class="mood">' + use('m-calm') + '<span></span></em></span>' +
@@ -66,9 +63,7 @@ export class Card {
     if (html) this.set(name, html, () => (this.q('.fold.' + name + ' > div').innerHTML = html))
   }
   update(g: Game, open: boolean, details: boolean) {
-    const joined = g.time < this.bannerUntil && !open
-    this.banner.classList.toggle('on', joined)
-    const quiet = open || g.riding || joined
+    const quiet = open || g.riding
     const w = quiet ? undefined : g.focus
     this.root.classList.toggle('on', !!w?.mind)
     this.act(quiet ? [] : actions(g))
@@ -169,15 +164,5 @@ export class Card {
       if (a.on === undefined) node.removeAttribute('aria-pressed')
       else node.setAttribute('aria-pressed', String(a.on))
     })
-  }
-  // Ownership confirmation after a successful taming.
-  welcome(g: Game, moment: Moment) {
-    const i = moment.w.identity
-    this.bannerUntil = g.time + 4.6
-    this.banner.style.setProperty('--coat', accent(i))
-    this.banner.innerHTML =
-      '<span class="face"><img alt="" width="84" height="84" src="' + portrait(i) + '" /></span><span><em>A new friend</em><strong>' +
-      (moment.w.id === 'C001' ? coat(i) + ' ' : '') + CREATURES[moment.w.id].name + '</strong><small>' + i.size + ' size · ' + cased(i.personality) +
-      '</small><b>' + use('a-heart') + (g.active === moment.record ? 'Now your partner' : 'Safe in your Creatures · C') + '</b></span>'
   }
 }

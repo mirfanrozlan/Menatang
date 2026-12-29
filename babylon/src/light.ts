@@ -11,8 +11,18 @@ import type { Mesh } from '@babylonjs/core/Meshes/mesh'
 import type { Scene } from '@babylonjs/core/scene'
 import type { XZ } from './layout'
 
+const foodVaryings = `
+#ifdef FOOD
+varying vec2 surface;
+uniform float signature;
+#endif
+#ifdef FOOD_FX
+varying float pulse;
+#endif
+`
 const vertexSource = `
 precision highp float;
+${foodVaryings}
 attribute vec3 position;
 attribute vec3 normal;
 attribute vec4 color;
@@ -28,6 +38,24 @@ varying vec3 tint, N, P;
 void main(){
   #include<instancesVertex>
   vec4 w=finalWorld*vec4(position,1.);
+  #ifdef FOOD
+    surface=vec2(color.a,position.x+.55*position.y);
+  #endif
+  #ifdef FOOD_FX
+    float phase=fract(time*.46+color.a);
+    pulse=sin(3.14159*phase);
+    vec3 q=position;
+    #ifdef PETALS
+      q.y+=.23-.29*phase;
+      q.x+=.055*sin(phase*6.28+color.a*9.);
+      pulse*=smoothstep(.3,.6,phase);
+    #else
+      float a=time*1.2+color.a;
+      q.xz=mat2(cos(a),-sin(a),sin(a),cos(a))*q.xz;
+      q.y+=.085*sin(time*2.+color.a*7.);
+    #endif
+    w=finalWorld*vec4(q,1.);
+  #endif
   N=normalize(mat3(finalWorld)*normal);
   tint=color.rgb;
   #ifdef LEAF_COAT
@@ -82,11 +110,13 @@ vec3 horizon=vec3(.575,.835,.89);
 `
 const fragmentSource = `
 precision highp float;
+${foodVaryings}
 varying vec3 tint,N,P;
 #ifdef LEAF_COAT
 varying vec2 coatInfo;
 varying vec3 localP;
 uniform vec3 muzzle;
+uniform float welcomeGlow;
 uniform float signature;
 uniform vec4 rim;
 #endif
@@ -172,6 +202,9 @@ void main(){
     if(abs(coatInfo.x-.63)<.01)c*=mix(vec3(.92,.8,.77),vec3(1.),smoothstep(-.85,.1,n.y));
     float fx=signature*(1.-smoothstep(12.,28.,d));
     float region=coatInfo.x;
+    #ifdef SATIN
+      c+=welcomeGlow*vec3(1.,.53,.045)*(.14+.6*edge+.12*max(n.y,0.));
+    #endif
     c+=night*albedo*.46;
     // Coloured light hugging the outline.
     float hug=pow(clamp(1.-abs(dot(n,look)),0.,1.),3.);
@@ -210,6 +243,41 @@ void main(){
       #endif
     }
   #endif
+  #ifdef FOOD
+    float tag=surface.x;
+    float spec=pow(max(0.,dot(n,normalize(look+normalize(vec3(-.48,.88,.56))))),44.);
+    float pulse=.5+.5*sin(time*2.3);
+    vec3 emission=vec3(0.);
+    c+=albedo*.12;
+    if(abs(tag-.2)<.02){
+      float band=reflect(-look,n).y;
+      float sweep=1.-smoothstep(.0,.046,abs(fract(time*.33)*.82-.27-surface.y));
+      c=albedo*vec3(1.,.79,.5)*(.45+.25*band+.62*smoothstep(-.2,.08,band)+.33*edge);
+      c+=vec3(1.,.72,.2)*(.33*pow(abs(band),6.)+edge*.69+signature*sweep*.66);
+      c*=.83+.22*n.y;
+      c+=vec3(1.,.59,.12)*(.23*pow(max(0.,1.-abs(band+.35)),4.)+.33*edge);
+      c+=vec3(1.,.93,.56)*spec*2.4;
+      emission=albedo*.45;
+    }else if(tag>.05 && tag<.36){
+      c*=.86+.22*n.y;
+      c+=spec*vec3(.85,.63,.62)+albedo*(.12+.18*edge);
+      if(tag>.25)emission=vec3(.43,.04,.74)*edge*(.45+.56*pulse);
+    }else if(tag>.36 && tag<.46){
+      c*=vec3(.92,.56,.69);
+      emission=albedo*(.31+.12*pulse)+vec3(.24,.025,.09)*edge;
+    }else if(tag>.46 && tag<.56){
+      c+=spec*.82;
+      emission=(albedo*.65+vec3(.02,.42,.86)*edge)*(1.+night*.84);
+    }else if(tag>.56 && tag<.66){
+      emission=vec3(.32,1.3,1.8)*(1.+night+pulse*.3);
+    }else if(tag>.86){
+      emission=albedo*.6;
+    }else if(tag>.76){
+      c+=albedo*(.13+.14*n.y)+vec3(.26,.13,.04)*sqrt(spec);
+    }else if(tag>.66)emission=albedo*(.18+night*.68);
+    // Compensate only self-lit regions for display()'s night exposure.
+    c+=signature*emission/mix(vec3(1.),vec3(.085,.134,.31),night);
+  #endif
   #ifdef RIDGE
     c=mix(vec3(.165,.36,.42),c,smoothstep(8.,18.,P.y));
   #endif
@@ -218,6 +286,10 @@ void main(){
   #endif
   #ifdef MAGIC
     c=albedo*(1.35+.22*sin(time*2.6+P.y*1.8));
+  #endif
+  #ifdef FOOD_FX
+    if(pulse<.28)discard;
+    c=albedo*(.86+1.7*pulse*pulse);
   #endif
   float fog=1.-exp(-pow(max(0.,d-6.)*.0115,1.62));
   vec3 haze=mix(vec3(.14,.425,.563),vec3(.45,.722,.838),smoothstep(31.,135.,d));
@@ -321,6 +393,7 @@ export class Lighting {
           'signature',
           'rim',
           'muzzle',
+          'welcomeGlow',
         ],
         samplers: ['sunDepth', 'meadow'],
         defines: defines.map((d) => '#define ' + d),

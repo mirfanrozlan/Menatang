@@ -1,3 +1,5 @@
+import { landscapeGate } from '../../js/landscape.js'
+import { Welcome } from './welcome'
 import { orbit } from './camera'
 import { Engine } from '@babylonjs/core/Engines/engine'
 import { Scene } from '@babylonjs/core/scene'
@@ -70,8 +72,7 @@ function start() {
   const updateHearts = hearts(light)
   const signatures=new Signatures(scene)
   game.onAffection=(w,tamed)=>{
-    if(tamed)signatures.celebrate(w)
-    else if(w.id==='C001')signatures.burst(w.identity.appearance,w,w.identity.scale,false)
+    if(!tamed && w.id==='C001')signatures.burst(w.identity.appearance,w,w.identity.scale,false)
   }
   const animals = new Map<Animal, ReturnType<Cast['make']>>()
 
@@ -109,15 +110,17 @@ function start() {
     return seen.z > 0 && seen.z < 1 ? { x: seen.x, y: seen.y } : null
   }
   const hud = new Hud(game, () => quality, cycle, signal, project)
+  const welcome=new Welcome(game,hud,camera)
   game.onMoment = (m) => {
     hud.moment(m)
     if (m.kind === 'fed') updateHearts.burst(m.w, 2)
-    if (m.kind === 'tamed') {
-      updateHearts.burst(m.w, 4)
-      encore = 0.9
+    if (m.kind === 'tamed' && m.record) {
+      welcome.open(m.record,m.w)
+      keys.clear()
+      jump=false
+      drag=null
     }
   }
-  let encore = 0 // a second, last flourish of the coat's own magic
   if (typeof __WILDLIFE_LAB__ !== 'undefined' && __WILDLIFE_LAB__) {
     game.storageStatus = 'Development wildlife · no saving'
     hud.debug = new URLSearchParams(location.search).has('debug')
@@ -130,15 +133,21 @@ function start() {
     lastY = 0,
     travel = 0,
     pressed = 0
+  const rotation = landscapeGate(() => {
+    keys.clear()
+    jump = false
+    drag = null
+  }, signal)
   addEventListener(
     'keydown',
     (e) => {
+      if (rotation.open || welcome.active) return
       if (e.metaKey || e.altKey || e.ctrlKey) return
       if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault()
       if (e.repeat) return
       if (e.code === 'KeyG' && !hud.modal.open) cycle()
       else hud.key(e.code)
-      if (hud.modal.open) {
+      if (hud.modal.open || welcome.active) {
         keys.clear()
         jump = false
         return
@@ -209,18 +218,24 @@ function start() {
   )
 
   function drawActors(dt: number) {
-    const t = game.time
+    const t = game.time + (welcome.active?welcome.elapsed:0)
+    const star = game.celebration?.w
+    const pose = star && welcome.active ? welcome.pose(star) : undefined
+    player.palm.setEnabled(!welcome.active)
     player.root.position.set(p.x, p.y, p.z)
-    player.root.rotation.y = p.heading
-    player.pose(t, p.speed, game.riding, !p.grounded)
+    player.root.rotation.y = pose?.player ?? p.heading
+    player.pose(t, pose?0:p.speed, game.riding, !p.grounded)
     if (game.riding && game.partner) player.root.position.y += 1.42 * (game.partner.identity.scale - 1)
-    player.carry(dt, t, game.held?.hold.pose, p.speed)
-    if (game.offered)
+    player.carry(dt, t, pose?undefined:game.held?.hold.pose, p.speed)
+    if (pose && star) {
+      player.stroke(t,welcome.blend,star.id,undefined,star.identity.scale)
+      player.crouch(welcome.blend,star.identity.scale)
+    }
+    else if (game.offered)
       player.stroke(0, game.offerBlend, game.offered.w.id, dist(game.offered.w, p) - (game.offered.w.id === 'C001' ? 0.24 : 0), game.offered.w.identity.scale)
     else if (game.petted) player.stroke(t, game.petBlend, game.petted.id, undefined, game.petted.identity.scale)
     if (dist(p, kai) < 10) guide.root.rotation.y = Math.atan2(p.x - kai.x, p.z - kai.z)
     guide.pose(t, 0)
-    const star = game.celebration?.w
     for (const [w, a] of animals)
       if (!game.wild.includes(w) && w !== game.partner && w !== star) {
         a.dispose()
@@ -228,7 +243,7 @@ function start() {
       }
     const present = game.partner ? [...game.wild, game.partner] : game.wild
     for (const w of star && !present.includes(star) ? [...present, star] : present) {
-      const visible = dist(w, p) < (quality === 'Low' ? 37 : 62)
+      const visible = (!pose || w===star || dist(w,p)>14) && dist(w, p) < (quality === 'Low' ? 37 : 62)
       let actor = animals.get(w)
       if (!visible && !actor) continue
       if (!actor) {
@@ -238,9 +253,10 @@ function start() {
       }
       actor.root.setEnabled(visible)
       if (!visible) continue
-      actor.root.position.set(w.x, w.y, w.z)
-      actor.root.rotation.y = w.heading
-      actor.pose(t + w.phase, w.speed)
+      const at = w===star && pose ? pose : w
+      actor.root.position.set(at.x, at.y, at.z)
+      actor.root.rotation.y = at.heading
+      actor.pose(t + w.phase, pose?0:w.speed)
       const near = dist(w, p) < 12,
         yaw = Math.atan2(p.x - w.x, p.z - w.z) - w.heading
       const mood = w === star ? 'affectionate' : w.mind?.mood ?? (w === game.petted && game.petTime ? 'affectionate' : 'comfortable')
@@ -248,21 +264,23 @@ function start() {
         dt,
         t + w.phase,
         mood,
-        near && mood !== 'calm' ? Math.atan2(Math.sin(yaw), Math.cos(yaw)) : 0,
+        w!==star && near && mood !== 'calm' ? Math.atan2(Math.sin(yaw), Math.cos(yaw)) : 0,
         w.speed,
       )
-      if(w.id==='C001')signatures.follow(w,w.identity.appearance,w,w.identity.scale,w.speed,mood,dt,dist(w,p),actor.root.rotation.y)
+      if(w===star && pose)signatures.welcome(w.identity.appearance,at,w.identity.scale,welcome.elapsed,welcome.intensity)
+      if(w.id==='C001')signatures.follow(w,w.identity.appearance,at,w.identity.scale,w.speed,mood,dt,dist(w,p),actor.root.rotation.y)
       if (w === star && w !== game.petted)
-        actor.delight(t, clamp((game.time - game.celebration!.from) * 5) * clamp((game.celebration!.until - game.time) * 3))
+        actor.delight(t, pose?welcome.intensity:clamp((game.time - game.celebration!.from) * 5) * clamp((game.celebration!.until - game.time) * 3))
       if (w === game.petted) actor.delight(t, game.petBlend * (w.mind ? 0.45 : 1))
     }
   }
   let ready = false,
     hudDelay = 0
   function frame() {
-    if (document.hidden) return
+    if (document.hidden || rotation.open) return
     const dt = clamp(engine.getDeltaTime() * 0.001, 0.001, 0.05)
-    if (ready && !hud.modal.open) game.update(dt, keys, jump)
+    welcome.tick(dt)
+    if (ready && !hud.modal.open && !welcome.active) game.update(dt, keys, jump)
     else keys.clear()
     jump = false
     signatures.night=game.conditions.time==='night'
@@ -271,14 +289,17 @@ function start() {
     signatures.draw(hud.modal.open?0:dt)
     updateWares(game, player.palm)
     updateHearts.draw(game, hud.modal.open ? 0 : dt)
-    if (encore > 0 && !hud.modal.open && (encore -= dt) <= 0 && game.celebration) signatures.celebrate(game.celebration.w)
     const view = orbit(game, dt)
-    camera.position.set(view.x, view.y, view.z)
-    camera.setTarget(new Vector3(p.x, view.aim, p.z))
+    const eye=new Vector3(view.x,view.y,view.z), aim=new Vector3(p.x,view.aim,p.z)
+    welcome.view(eye,aim,dt)
+    camera.position.copyFrom(eye)
+    camera.setTarget(aim)
     trees(p.x, p.z, quality)
     plants(game.time, p, quality)
     updateLandmarks(game.time)
-    light.update(game.time, camera.position, p, Number(game.conditions.time === 'night'))
+    const glow=cast.coats.get('golden')
+    glow?.setFloat('welcomeGlow',welcome.active && game.celebration?.w.identity.appearance==='golden'?welcome.intensity:0)
+    light.update(game.time+(welcome.active?welcome.elapsed:0), camera.position, p, Number(game.conditions.time === 'night'))
     scene.render()
     if (ready) hud.moments.draw(game, hud.modal.open ? 0 : dt)
     if (!ready && scene.isReady()) {

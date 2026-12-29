@@ -165,6 +165,7 @@ export class Hud {
     document.addEventListener(
       'click',
       (e) => {
+        if ((e.target as Element).closest('#welcome')) return
         const node = (e.target as Element).closest('button')
         if (!node) return
         node.blur()
@@ -185,6 +186,7 @@ export class Hud {
           } else if (act) this.pack.act(act, node.dataset.value)
           return this.show('KeyI')
         }
+        if (act === 'all-owned') return this.show('KeyC')
         if (act === 'recall') {
           game.recall()
           return this.show('KeyC')
@@ -253,7 +255,7 @@ export class Hud {
     if (key === 'KeyQ') g.sprint()
     if (key === 'KeyP') this.stats = !this.stats
   }
-  show(panel: Panel) {
+  show(panel: Panel, ownedUid?: number) {
     if (panel !== 'tame') this.target = undefined
     this.panel = panel
     const g = this.game,
@@ -331,14 +333,18 @@ export class Hud {
             : a.identity.appearance.localeCompare(b.identity.appearance),
       )
       html = '<p>' + g.storageStatus + '</p>'
-      if (list.length > 1)
+      if (ownedUid !== undefined) html += '<button data-act="all-owned">All creatures</button>'
+      else if (list.length > 1)
         html += row('Sort by ' + this.order, 'Acquisition date, species or appearance', 'order', 'Change')
       html +=
         list
+          .filter(c=>ownedUid===undefined || c.uid===ownedUid)
           .map((c) => {
             const active = g.active === c
+            const name = document.createElement('span')
+            name.textContent = c.nickname ? c.nickname + ' / ' : ''
             return row(
-              (c.id==='C001'?'<img alt="" width="66" height="66" style="float:left;margin:0 10px 6px 0;border-radius:50%" src="./portraits/'+c.identity.appearance+'.png">':'')+
+              name.innerHTML + (c.id==='C001'?'<img alt="" width="66" height="66" style="float:left;margin:0 10px 6px 0;border-radius:50%" src="./portraits/'+c.identity.appearance+'.png">':'')+
               (c.identity.debug ? '[Lab] ' : '') + registry[c.id].name + ' #' + c.uid + (active ? ' · Partner' : ''),
               details(c.identity) +
                 '<br>Acquired ' +
@@ -408,7 +414,7 @@ export class Hud {
     text(
       'partner',
       g.active
-        ? CREATURES[g.active.id].name +
+        ? (g.active.nickname || CREATURES[g.active.id].name) +
             ' · Bond ' +
             g.active.bond +
             (g.riding ? ' · R Dismount' : g.held ? '' : ' · F Pet')
@@ -422,7 +428,6 @@ export class Hud {
   // Something happened between the player and a creature.
   moment(m: Moment) {
     const is = this.moments.add(this.game, m)
-    if (m.kind === 'tamed') this.card.welcome(this.game, m)
     // The rules write their message in the same step, just after this.
     queueMicrotask(() => (this.tone = { of: this.game.notice, is }))
   }

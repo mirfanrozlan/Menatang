@@ -14,6 +14,7 @@ import { preference, accepts, effects, type Preference } from './diet'
 import { harvestAt, plantForest, ripe, type Plant as Crop } from './resources'
 export type Food = ItemId
 export type RecordData = {
+  nickname?: string
   uid: number
   id: Species
   bond: number
@@ -89,6 +90,7 @@ export class Game {
   onAffection?: (animal:Animal,tamed:boolean)=>void
   onMoment?: (m: Moment) => void
   // A newly tamed creature stays beside the player for a moment.
+  chooseCompanionOnJoin = false
   celebration?: { w: Animal; from: number; until: number }
   petted?: Animal // the partner or wild creature being petted
   soft = false // walking softly
@@ -356,7 +358,7 @@ export class Game {
     game.addExp(s, registry[w.id].xp)
     this.wildlife.note(w, 'collected')
     this.onAffection?.(w,true)
-    if (!this.partner) {
+    if (!this.partner && !this.chooseCompanionOnJoin) {
       const { x, y, z, heading } = w
       this.select(rec)
       Object.assign(this.partner!, { x, y, z, heading }) // it joins from where it stood

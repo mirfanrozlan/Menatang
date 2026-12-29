@@ -1,3 +1,6 @@
+import {wareFactory} from './wares'
+import {signatureFoods} from './foodModels'
+import {items} from './items'
 import {Signatures} from './signatures'
 import {Engine} from '@babylonjs/core/Engines/engine'
 import {Scene} from '@babylonjs/core/scene'
@@ -55,8 +58,21 @@ function stand(name:string){
  if(ring||g.pos.length)g.mesh('Stand light '+name,lamp).parent=root
  return root
 }
+const foodMode=new URLSearchParams(location.search).has('food')
+const factory=foodMode?wareFactory(light):null
+const foods=foodMode?signatureFoods.map(id=>factory!.make(id,'Preview '+id)):[]
+const names=signatureFoods.map(id=>id==='F002'?'Wild Carrot':items[id].name)
+if(foodMode){
+ document.body.classList.add('food')
+ document.title='Food studies | Creature Rancher'
+ const link=document.querySelector('header a') as HTMLAnchorElement
+ link.href='gallery.html';link.textContent='Leafbun studies'
+ document.querySelector('header p')!.innerHTML='Drag to rotate &middot; Scroll to zoom &middot; Select a food for a closer look'
+ canvas.setAttribute('aria-label','3D food preview')
+ get('hop').parentElement!.lastChild!.textContent=' Rotate'
+}
 const looks=registry.C001.looks
-const list=looks.map(look=>{
+const list=foodMode?[]:looks.map(look=>{
  const identity={appearance:look.value,scale:1}
  return {look,identity,actor:cast.make('C001',identity),stand:stand(look.value)}
 })
@@ -64,20 +80,27 @@ let guest:ReturnType<Cast['make']>|undefined
 let selected=-1,rotation=0,tilt=.12,zoom=1,t=0,night=false,emotion=0
 const nav=document.querySelector('nav')!
 const pose=-1.02 // three-quarter view, head to the left
-function reset(){rotation=pose;tilt=.12;zoom=1}
+function reset(){rotation=foodMode?0:pose;tilt=foodMode?.28:.12;zoom=1}
 function choose(index:number){
  signatures.clear();emotion=0;selected=index;reset()
  Array.from(nav.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index+1)))
- document.querySelector('h1')!.textContent=(index<0?'':looks[index].name+' ')+'Leafbun'
+ if(!foodMode)document.querySelector('h1')!.textContent=(index<0?'':looks[index].name+' ')+'Leafbun'
+ if(foodMode){
+   document.querySelector('h1')!.textContent=index<0?'Signature foods':index===2?'Wild Carrot (Crunch Root)':names[index]
+   foods.forEach(({parts:[body]},i)=>{
+     body.setEnabled(index<0||i===index)
+     body.position.x=index<0?(i-2.5)*.49:0
+   })
+ }
  list.forEach(({actor,stand},i)=>{
  const show=index<0||i===index
  actor.root.setEnabled(show);stand.setEnabled(show)
  actor.root.position.x=stand.position.x=index<0?(i-2.5)*1.91:0
  })
 }
-;['All six',...looks.map(l=>l.name)].forEach((name,i)=>{
+;['All six',...(foodMode?names:looks.map(l=>l.name))].forEach((name,i)=>{
  const b=document.createElement('button')
- b.innerHTML=(i?'<i style="background:#'+(looks[i-1].palette?.[0]??0x9ad63b).toString(16)+'"></i>':'')+name
+ b.innerHTML=(i&&!foodMode?'<i style="background:#'+(looks[i-1].palette?.[0]??0x9ad63b).toString(16)+'"></i>':'')+name
  b.onclick=()=>choose(i-1);nav.append(b)
 })
 choose(-1)
@@ -99,11 +122,41 @@ if(location.search==='?capture')Object.assign(window,{greenleaf:{engine},preview
   for(const {actor,stand} of list){actor.root.setEnabled(false);stand.setEnabled(false)}
   guest?.dispose();guest=cast.make(id);guest.root.scaling.setAll(scale);guest.root.rotation.y=turn;guest.root.position.set(x,y,0);guest.pose(.35,0)
  }}})
+// Export directly from the same scene, with transparent surroundings.
+if(foodMode && location.search.includes('capture'))Object.assign(window,{foodIcon:(i:number)=>{
+ choose(i)
+ get('fx').checked=false
+ renderFoods(0,true)
+ return canvas.toDataURL()
+}})
+function renderFoods(dt:number,icon=false){
+ const fx=get('fx').checked
+ factory!.food.setFloat('signature',fx||icon?1:0)
+ if(get('hop').checked)rotation+=dt*.65
+ const all=selected<0
+ const y=all?.2:[.18,.204,.241,.18,.156,.18][selected]
+ camera.fov=all?.18:.52
+ const range=icon?[.93,.94,1.08,.94,.92,.9][selected]:
+   zoom*(all?2.94:1)*Math.max(1.18,(all?5.9:1.12)*canvas.height/canvas.width)
+ const pitch=tilt+(selected===4?.23:0)
+ camera.position.set(0,y+range*Math.sin(pitch),range*Math.cos(pitch))
+ camera.setTarget(new Vector3(0,y,0))
+ foods.forEach(({parts:[m],flame},i)=>{
+   m.rotation.y=rotation-Math.atan2(m.position.x,camera.position.z)
+   if(all&&i===4)m.rotation.x=.22
+   else m.rotation.x=0
+   flame?.setEnabled(fx)
+ })
+ light.update(icon?1:t,camera.position,Vector3.Zero(),+night)
+ scene.render()
+ if(scene.isReady())document.body.dataset.ready='true'
+}
 const ro=new ResizeObserver(()=>engine.resize())
 ro.observe(canvas)
 engine.runRenderLoop(()=>{
  const dt=Math.min(engine.getDeltaTime()/1000,.04)
  t+=dt;emotion=Math.max(0,emotion-dt)
+ if(foodMode)return renderFoods(dt)
  signatures.enabled=get('fx').checked
  signatures.quality=quality()
  signatures.night=night

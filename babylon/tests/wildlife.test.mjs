@@ -374,3 +374,33 @@ test('Visibility policy and bounded observation do not override interaction rese
   m.tick()
   assert.ok(!g.wild.includes(w))
 })
+
+test('Celebration saves ownership before a choice, keeps the previous partner and persists a nickname', () => {
+  const store = memory()
+  const g = rare()
+  connectCollection(g, store)
+  g.chooseCompanionOnJoin = true
+  const [first, next] = g.wild
+  g.join(first)
+  assert.equal(g.active, undefined)
+  const firstSave = new Game(layout())
+  connectCollection(firstSave, store)
+  assert.deepEqual(firstSave.state.creatures[0].identity, first.identity)
+  g.select(g.state.creatures[0])
+  const original = structuredClone(next.identity)
+  g.join(next)
+  g.join(next)
+  const rec = g.state.creatures[1]
+  rec.nickname = 'Little Fern'
+  g.collectionChanged()
+  const reload = new Game(layout())
+  connectCollection(reload, store)
+  assert.equal(reload.state.creatures.length, 2)
+  assert.equal(reload.state.stats.tamed, 2)
+  assert.equal(reload.active.uid, g.state.creatures[0].uid)
+  assert.equal(reload.state.creatures[1].nickname, 'Little Fern')
+  assert.deepEqual(reload.state.creatures[1].identity, original)
+  reload.select(reload.state.creatures[1])
+  assert.deepEqual(reload.partner.identity, original)
+  assert.equal(reload.state.creatures.length, 2)
+})

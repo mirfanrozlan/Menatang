@@ -8,6 +8,7 @@ function valid(c: RecordData) {
     s = c && registry[c.id]
   if (
     !i ||
+    (c.nickname !== undefined && (typeof c.nickname !== 'string' || c.nickname.length > 24)) ||
     !s ||
     i.species !== c.id ||
     i.debug !== false ||

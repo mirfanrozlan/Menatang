@@ -1,6 +1,6 @@
 // Save state, inventory, progression and quests (no rendering code here).
 import { ITEMS, STORY_QUESTS, ACHIEVEMENTS, CREATURES, BIOMES, rarityRank } from './data.js';
-import { rng } from './world.js';
+import { rng } from '../babylon/src/layout.ts';
 
 export const SAVE_KEY = 'creature-rancher-save-v1';
 export const BASE_SLOTS = 20, WAREHOUSE_SLOTS = 60, STACK = 99, MAX_BOND = 10, MAX_LEVEL = 60;

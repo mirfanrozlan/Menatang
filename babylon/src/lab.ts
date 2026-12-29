@@ -7,6 +7,7 @@ import { local, type Game } from './play'
 export function labPanel(g: Game, signal: AbortSignal) {
   if (!g.wildlife.lab) return
   const host = document.createElement('div')
+  host.className = "wildlife-lab"
   const ui = host.attachShadow({ mode: 'open' })
   document.body.append(host)
   ui.innerHTML = `<style>
@@ -25,6 +26,7 @@ export function labPanel(g: Game, signal: AbortSignal) {
  <label>Species<select id="species"></select></label><label>Coat<select id="look"></select></label>
  <label>Size<select id="size"></select></label><label>Personality<select id="nature"></select></label>
  <button id="visit">Visit zone</button><button id="stage">Stage nearby</button><button id="sample">10k rolls</button>
+ <a href="gallery.html?food" target="_blank" rel="noopener" style="color:#ffdc85">Preview food models</a>
  <label>Forage<select id="plant"></select></label><button id="find">Visit resource</button>
  <p id="feedback"></p><label>Inspect<select id="animal"></select></label><pre id="details"></pre></section>`
   const panel = ui.querySelector('section')!
@@ -82,6 +84,7 @@ export function labPanel(g: Game, signal: AbortSignal) {
   addEventListener(
     'keydown',
     (e) => {
+      if (document.querySelector('#welcome[open],#rotate-phone[open]')) return
       if (e.code === 'F8') {
         e.preventDefault()
         e.stopImmediatePropagation()

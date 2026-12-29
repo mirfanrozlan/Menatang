@@ -1,3 +1,4 @@
+import { foodModel, foodEffects, signatureFoods, type SignatureFood } from './foodModels'
 import type { Mesh } from '@babylonjs/core/Meshes/mesh'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { Model } from './geometry'
@@ -54,30 +55,10 @@ function bloom(moon = false) {
     glow.oval([0, 0.28, 0], [0.06, 0.052, 0.06], moon ? 0x92fffc : 0xffbc54)
   }
 }
-function cluster(moon = false) {
-  return (m: Model, glow: Model) => {
-    for (let i = 0; i < 5; i++)
-      (moon ? glow : m).oval(
-        [0.08 * Math.sin(i * 2.4), 0.08 + i * 0.029, 0.08 * Math.cos(i * 2.4)],
-        [0.087, 0.093, 0.087],
-        moon ? 0x3358be : 0x301244,
-        10,
-        7,
-        0,
-        0,
-        moon ? 0xb3faff : 0xb578fc,
-      )
-    for (let i = 0; i < 4; i++)
-      m.leaf([0, 0.24, 0], i * 1.57, 0.14, 0.04, 0.055, 0x174051, moon ? 0x58c6c2 : 0x78508a)
-  }
-}
-const shapes: Record<ItemId, (m: Model, glow: Model) => void> = {
+const shapes: Record<Exclude<ItemId, SignatureFood>, (m: Model, glow: Model) => void> = {
   mushroom: cap(),
   glowshroom: cap(true),
-  spirit: bloom(),
   moonflower: bloom(true),
-  shadowberry: cluster(),
-  moonberry: cluster(true),
   honey(m) {
     for (const [x, y] of [
       [0, 0.09],
@@ -89,29 +70,6 @@ const shapes: Record<ItemId, (m: Model, glow: Model) => void> = {
       m.tube([x, y, 0.045], [x, y, 0.052], 0.059, 0.059, 0xf69619, 6, 0xffae21, true)
     }
     m.oval([0.07, 0.105, 0.03], [0.036, 0.072, 0.032], 0xffbc25)
-  },
-  golden(m, glow) {
-    m.oval([0, 0.154, 0], [0.154, 0.173, 0.15], 0xe57107, 16, 10, 0, 0.035, 0xffeb55)
-    for (let i = 0; i < 4; i++) m.leaf([0, 0.31, 0], i * 1.57, 0.16, 0.045, 0.055, 0x2d6549, 0xbadb49)
-    glow.oval([0.045, 0.22, 0.127], [0.036, 0.048, 0.022], 0xffed80)
-  },
-  F001(m) {
-    for (const [x, y, z] of [
-      [-0.075, 0.08, 0],
-      [0.075, 0.08, 0.01],
-      [0, 0.08, 0.1],
-      [0, 0.17, 0.03],
-    ]) {
-      m.oval([x, y, z], [0.08, 0.085, 0.08], 0xc7163e, 9, 6, 0, 0, 0xff5443)
-      m.oval([x + 0.02, y + 0.05, z + 0.05], [0.017, 0.02, 0.014], 0xffc59f, 5, 3)
-    }
-    for (let i = 0; i < 3; i++) m.leaf([0, 0.22, 0.02], i * 2.1, 0.15, 0.05, 0.055, 0x388338, 0xb5e64b)
-  },
-  F002(m) {
-    m.tube([0, 0.07, -0.2], [0, 0.08, 0.14], 0.022, 0.085, 0xe4581a, 9, 0xffa034, true)
-    m.oval([0, 0.08, 0.14], [0.086, 0.086, 0.05], 0xff9a2e, 9, 5)
-    for (let i = 0; i < 6; i++)
-      m.leaf([0, 0.09, 0.17], 1.57 + (i - 2.5) * 0.36, 0.24, 0.1, 0.045, 0x297642, 0xabeb47, 0.05)
   },
   apple(m) {
     m.oval([0, 0.12, 0], [0.135, 0.12, 0.135], 0xb51f2a, 14, 9, 0, 0, 0xff7046)
@@ -180,17 +138,27 @@ type Ware = { parts: Mesh[]; flame: Mesh | null }
 
 // Draws the held item and everything lying in the grass. Meshes are cloned
 // from one template per item and disposed as soon as they are not needed.
-export function wares(light: Lighting) {
+const signatureIds = new Set<ItemId>(signatureFoods)
+const isSignature = (id: ItemId): id is SignatureFood => signatureIds.has(id)
+export function wareFactory(light: Lighting) {
   const matte = light.paint('Wares', 'ACTOR'),
     magic = light.paint('Lantern light', 'MAGIC')
+  const food = light.paint('Food', 'ACTOR', 'FOOD').setFloat('signature', 1)
+  const stars = light.paint('Food glints', 'ACTOR', 'MAGIC', 'FOOD_FX')
+  const petals = light.paint('Loose petals', 'ACTOR', 'MAGIC', 'FOOD_FX', 'PETALS')
   const templates = new Map<ItemId, { solid: Mesh; glow: Mesh | null }>()
   const template = (id: ItemId) => {
     let t = templates.get(id)
     if (!t) {
-      const solid = new Model(),
-        glow = new Model()
-      shapes[id](solid, glow)
-      t = { solid: solid.mesh('Ware ' + id, matte), glow: glow.pos.length ? glow.mesh('Glow ' + id, magic) : null }
+      const special = isSignature(id)
+      const solid = special ? foodModel(id) : new Model()
+      const glow = special ? foodEffects(id) : new Model()
+      if (!special) shapes[id](solid, glow)
+      const effect = special ? (id === 'spirit' ? petals : stars) : magic
+      t = {
+        solid: solid.mesh('Ware ' + id, special ? food : matte),
+        glow: glow.pos.length ? glow.mesh('Glow ' + id, effect) : null,
+      }
       t.solid.setEnabled(false)
       t.glow?.setEnabled(false)
       templates.set(id, t)
@@ -210,6 +178,11 @@ export function wares(light: Lighting) {
     light.remove(w.parts[0])
     for (const m of [...w.parts].reverse()) m.dispose()
   }
+  return { make, remove, food, matte }
+}
+
+export function wares(light: Lighting) {
+  const { make, remove, matte } = wareFactory(light)
   let held: (Ware & { id: ItemId }) | null = null
   const lying = new Map<number, Ware>()
   let plots: ReturnType<typeof plot>[] | undefined
@@ -221,11 +194,11 @@ export function wares(light: Lighting) {
       const t = p.anchor
       base.tube([t.x - p.x, t.y - p.y + 2.4, t.z - p.z], [0, y + 0.56, 0], 0.12, 0.046, oak, 9)
       for (let i = 0; i < 8; i++) base.leaf([0, y + 0.55, 0], i * 2.4, 0.49, 0.04, 0.14, 0x25593a, 0x98cd44)
-    } else if (p.def.depleted === 'leaves' || p.item === 'golden') {
-      base.tube([0,0,0],[0,.63,0],.06,.028,0x416539,7)
-      for(let j=0;j<3;j++){
-        const a=j*tau/3+p.ry
-        base.tube([0,.18,0],[.32*Math.cos(a),.62,.32*Math.sin(a)],.035,.018,0x416539,6)
+    } else if ((p.def.depleted === 'leaves' && p.item !== 'F001') || p.item === 'golden') {
+      base.tube([0, 0, 0], [0, 0.63, 0], 0.06, 0.028, 0x416539, 7)
+      for (let j = 0; j < 3; j++) {
+        const a = (j * tau) / 3 + p.ry
+        base.tube([0, 0.18, 0], [0.32 * Math.cos(a), 0.62, 0.32 * Math.sin(a)], 0.035, 0.018, 0x416539, 6)
       }
       for (let i = 0; i < 25; i++)
         base.leaf(
@@ -241,48 +214,39 @@ export function wares(light: Lighting) {
     }
     const stem = base.pos.length ? base.mesh('Foliage ' + p.key, matte) : null
     stem?.position.set(p.x, p.y, p.z)
-    const count = ['apple', 'mushroom', 'glowshroom', 'moonberry', 'shadowberry'].includes(p.item) ? 3 : 1
+    const count = ['F001', 'apple', 'mushroom', 'glowshroom', 'moonberry', 'shadowberry'].includes(p.item) ? 3 : 1
     const parts = Array.from({ length: count }, (_, i) => {
-      const m = make(p.def.model, p.key).parts[0],
+      const {
+          parts: [m],
+          flame,
+        } = make(p.def.model, p.key),
         a = (i * tau) / 3 + p.ry
-      const radius = count === 1 ? 0 : 0.32
+      const radius = count === 1 ? 0 : p.item === 'F001' ? 0.74 : 0.32
       m.position.set(
         p.x + radius * Math.cos(a),
-        p.y + y + (stem && !hanging ? 0.52 : 0) + (i === 1 ? 0.08 : 0),
+        p.y +
+          y +
+          (p.item === 'F001' ? 0.66 : p.item === 'F002' ? -0.19 : 0) +
+          (stem && !hanging ? 0.52 : 0) +
+          (i === 1 ? 0.08 : 0),
         p.z + radius * Math.sin(a),
       )
-      m.scaling.setAll(hanging ? 1.58 : count === 1 ? 2 : 1.46)
-      m.rotation.y = a
-      return m
+      m.scaling.setAll(p.item === 'F002' ? 2.85 : p.item === 'F001' ? 1.86 : hanging ? 1.58 : count === 1 ? 2 : 1.46)
+      m.rotation.y = isSignature(p.item) ? Math.PI / 2 - a : a
+      return { m, flame }
     })
-    const mote = new Model()
-    if (p.item === 'golden')
-      for (let j = 0; j < 4; j++)
-        mote.oval(
-          [Math.sin(j * 1.57) * 0.5, 0.1 * j, Math.cos(j * 1.57) * 0.5],
-          [0.022, 0.049, 0.022],
-          0xffdf58,
-          5,
-          4,
-        )
-    const sparks = mote.pos.length ? mote.mesh('Pollen', magic) : null
     return (g: Game) => {
       const d = dist(p, g.p),
         on = d < 48 && g.available(p)
       stem?.setEnabled(d < 48)
-      for (const m of parts) m.setEnabled(on)
-      if (sparks) {
-        sparks.setEnabled(on && d < 14)
-        if (on && d < 14) {
-          sparks.position.set(p.x, p.y + 0.95 + 0.23 * Math.sin(g.time * 2), p.z)
-          sparks.rotation.y = g.time
-          sparks.scaling.setAll(Math.max(0.01, Math.sin(g.time * 3)))
-        }
+      for (const { m, flame } of parts) {
+        m.setEnabled(on)
+        if (isSignature(p.item)) flame?.setEnabled(on && d < 14)
       }
     }
   }
   return (game: Game, palm: TransformNode) => {
-    plots ??= game.plants.filter((p) => p.item !== 'F001' && p.item !== 'F002').map(plot)
+    plots ??= game.plants.map(plot)
     for (const update of plots) update(game)
     const want = game.held?.id
     if (held && held.id !== want) {
@@ -303,8 +267,14 @@ export function wares(light: Lighting) {
     for (const d of game.drops) {
       if (dist(d, game.p) > 42) continue
       here.add(d.id)
-      if (lying.has(d.id)) continue
+      const existing = lying.get(d.id)
+      if (existing) {
+        if (isSignature(d.item as ItemId)) existing.flame?.setEnabled(dist(d, game.p) < 14)
+        existing.parts[0].scaling.setAll(d.qty > 1 ? 1.7 : 1.45)
+        continue
+      }
       const w = make(d.item as ItemId, 'Dropped item')
+      if (isSignature(d.item as ItemId)) w.flame?.setEnabled(dist(d, game.p) < 14)
       w.parts[0].position.set(d.x, d.y, d.z)
       w.parts[0].rotation.y = d.id * 2.4
       w.parts[0].scaling.setAll(d.qty > 1 ? 1.7 : 1.45)

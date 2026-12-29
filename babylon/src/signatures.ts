@@ -49,13 +49,14 @@ export class Signatures{
  void main(){
  vec3 w=position;
  if(abs(particle.z-6.)<.5)w.xz+=uv*particle.x;
- if(particle.z>9.5){w.xz+=uv*particle.x;w.y+=(uv.x*.27+uv.y*.12)*particle.x;}
+ if(particle.z>11.5)w.xz+=uv*particle.x;
+ if(particle.z>9.5&&particle.z<10.5){w.xz+=uv*particle.x;w.y+=(uv.x*.27+uv.y*.12)*particle.x;}
  vec4 p=view*vec4(w,1.);
  if(abs(particle.z-5.)<.5)p.z-=particle.x*.62;
  float turn=particle.z>7.5&&particle.z<8.5?0.:particle.y;
  phase=particle.y;
  float c=cos(turn),s=sin(turn);
- if(abs(particle.z-6.)>.5&&particle.z<9.5)p.xy+=mat2(c,s,-s,c)*uv*particle.x;
+ if(abs(particle.z-6.)>.5&&(particle.z<9.5||abs(particle.z-11.)<.5))p.xy+=mat2(c,s,-s,c)*uv*particle.x;
  q=uv;tint=color;mode=particle.z;
  gl_Position=projection*p;}`,
  fragmentSource:`precision highp float;
@@ -85,6 +86,13 @@ export class Signatures{
  float wide=.25*(1.-h)*(.55+.45*sin(h*7.-phase*2.1))+.05;
  alpha=(1.-smoothstep(.1,1.,abs(q.x-sway)/wide))*smoothstep(0.,.16,h)*(1.-smoothstep(.55,1.,h));
  c=mix(c,vec3(.93,.72,1.),.35*h);
+ }else if(mode>11.5){
+ float band=abs(r-.84);
+ alpha=(1.-smoothstep(.006,.022,band))+.45*(1.-smoothstep(.0,.09,band));
+ }else if(mode>10.5){
+ float petal=.72+.19*cos(5.*atan(q.y,q.x));
+ alpha=1.-smoothstep(petal-.08,petal,r);
+ c=mix(vec3(1.,.8,.17),mix(c,vec3(1.),.5*r),smoothstep(.16,.24,r));
  }else if(mode>9.5){
  float trail=fract(atan(q.y,q.x)/6.2832-phase);
  float band=abs(r-.95);
@@ -134,11 +142,43 @@ export class Signatures{
  if(!this.enabled||!v||v.effect==='none')return
  this.emit(v.effect,p,size,this.night?v.night:v.day,tame?'tame':'pet')
  }
- // A welcome in the coat's own style. Creatures without magic get theirs too.
- celebrate(w:{id:string;identity:{appearance:string;scale:number}}&Point){
- if(!this.enabled)return
- const effect=w.id==='C001'?styles[w.identity.appearance]?.effect:'leaves'
- this.emit(effect&&effect!=='none'?effect:'pearls',w,w.identity.scale,1,'tame')
+ // Deterministic swirls share the existing bounded billboard buffer.
+ welcome(name:string,p:Point,s:number,t:number,gain:number){
+   if(!gain||!this.enabled)return
+   const kind=styles[name]?.effect??'leaves'
+   const tint=kind==='none'?0xffe8ff:recipes[kind].color
+   const put=(x:number,y:number,z:number,size:number,shape:number,color=tint,alpha=1,spin=0)=>{
+     if(this.auras.length>=standing)return
+     this.auras.push({x:p.x+x*s,y:p.y+y*s,z:p.z+z*s,size:size*s,spin,shape,tint:color,alpha:gain*alpha})
+   }
+   const common=kind==='leaves'
+   put(0,.045,0,1.35,6,tint,.95)
+   put(0,.049,0,1.03+.06*Math.sin(t*4),12,tint,.94)
+   if(!common){
+     put(0,.07,0,1.26,12,tint,.58)
+     put(0,.98,0,1.96,5,tint,kind==='none'?.28:.58)
+     put(0,1.46,0,1.27,5,tint,kind==='none'?.22:.51)
+     if(kind==='spark'||kind==='mist'||kind==='stars')put(0,.72,0,1.25,10,tint,.95,t*.53)
+   }
+   const count=common?18:this.quality==='Low'?25:40
+   for(let i=0;i<count;i++){
+      const a=i*2.4+t*(common?3:1.45)
+      const f=(i*.613+t*.58)%1, fade=Math.sin(f*Math.PI)
+      const r=.68+.62*(i%7)/7
+      const x=r*Math.sin(a),z=r*Math.cos(a)
+      if(common)put(x,2.3*f,z,.13,9,tint,fade,a)
+      else if(kind==='petals'&&i%3===0)put(x,.14+.09*Math.sin(a),z,.18*fade,11,0xff91be,1,a*.22)
+      else if(kind==='petals')put(x,2.42*(1-f),z,.115,3,tint,fade,a)
+      else if(kind==='mist'&&i%2===0)put(x*.8,.12+f*.54,z*.8,.67,2,tint,fade)
+      else if(kind==='mist'&&i%3===0)put(x,.86,z,.72,8,0xb45aff,fade,a)
+      else{
+        const pearl=kind==='none', star=kind==='stars'
+        const color=pearl?[0xffe6f3,0xbefaff,0xfffadc][i%3]:star&&i%3===0?0xffebaf:tint
+        const y=(kind==='spark'?1-f:f)*2.65
+        put(x,y,z,(.067+.08*(i%4)/3)*fade,star&&i%9===0?7:pearl&&i%2===0?1:0,color,1,.16*Math.sin(a))
+        put(x,y,z,.19,5,color,fade*.34)
+      }
+   }
  }
  follow(key:object,name:string,p:Point,scale:number,speed:number,mood:Mood,dt:number,distance:number,heading=0){
  const v=styles[name]

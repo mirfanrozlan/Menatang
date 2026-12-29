@@ -4,7 +4,6 @@ import { monitor,measure as sample } from "./render-metrics.mjs"
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
 import { createServer } from 'node:http'
 import { once } from 'node:events'
 
@@ -14,7 +13,7 @@ const server = createServer(async (req, res) => {
     const path = new URL(req.url, 'http://localhost').pathname
     if (
       !/^\/docs\/(?:compare\.(?:css|js)|babylon\/(?:index\.html|[a-z-]+\.png))$/.test(path) &&
-      !/^\/(?:index\.html|js\/\w+\.js|css\/style\.css|babylon\/(?:dist\/game\.js|portraits\/\w+\.png|style\.css|index\.html))$/.test(path)
+      !/^\/(?:index\.html|babylon\/(?:dist\/game\.js|(?:portraits|food)\/\w+\.png|style\.css|index\.html))$/.test(path)
     )
       throw Error()
     const file = await readFile('..' + path)
@@ -54,9 +53,8 @@ const views = [
 async function pose(page, [, x, z, yaw, pitch, dist]) {
   await page.evaluate(
     ([x, z, yaw, pitch, dist]) => {
-      const b = window.greenleaf,
-        t = window.rancher
-      if (b) {
+      const b = window.greenleaf
+      {
         Object.assign(b.game.p, {
           x,
           y: b.height(x, z),
@@ -68,10 +66,6 @@ async function pose(page, [, x, z, yaw, pitch, dist]) {
           grounded: true,
         })
         Object.assign(b.game.cam, { yaw, pitch, dist, arm: dist })
-      } else {
-        t.player.pos.set(x, t.map.heightAt(x, z), z)
-        t.player.heading = yaw - Math.PI
-        Object.assign(t.cam, { yaw, pitch, dist })
       }
       return window.testFrames(11)
     },
@@ -130,8 +124,9 @@ async function interact(page) {
   await pose(page, ['', -11, 14, Math.PI, 0.24, 7])
   await press('e')
   assert.match(await page.locator('dialog[open]').innerText(), /Barkhorn/)
-  for (let i = 0; i < 6 && (await page.locator('dialog').isVisible()); i++)
+  for (let i = 0; i < 6 && (await page.locator('dialog[aria-labelledby=title]').isVisible()); i++)
     await page.locator('[data-act="F001"]').click()
+  await page.click('#welcome [data-choice=set]')
   assert.equal(await inspect(() => greenleaf.game.active?.id), 'C002')
   await press('i')
   for (let i = 0; i < 5; i++) await page.locator('[data-act="feed"]').click()
@@ -146,7 +141,7 @@ async function interact(page) {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.waitForFunction(() => document.querySelector('#game').width === 390)
   await press('h')
-  assert.equal(await page.locator('dialog').isVisible(), true)
+  assert.equal(await page.locator('dialog[aria-labelledby=title]').isVisible(), true)
   await press('Escape')
   assert.equal(await inspect(() => localStorage.length), 0)
   await inspect(() => greenleaf.dispose())
@@ -154,11 +149,10 @@ async function interact(page) {
   console.log('Interaction and resource checks passed', initial)
 }
 
-let baseline
 try {
   console.log('Chromium', browser.version())
-  for (const name of ['three', 'babylon']) {
-    const babylon = name === 'babylon'
+  {
+    const name = 'babylon'
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 })
     page.setDefaultTimeout(7000)
     page.on('pageerror', (err) => {
@@ -171,21 +165,9 @@ try {
         if (errors.length < 6) console.error(msg.text().slice(0, 500))
       }
     })
-    let vendorBytes = 0
-    await page.route('https://cdn.jsdelivr.net/npm/three@0.160.0/**', async (route) => {
-      const path = new URL(route.request().url()).pathname.split('three@0.160.0/')[1]
-      const body = await readFile(resolve('node_modules/three', path))
-      vendorBytes += body.length
-      return route.fulfill({ body, contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } })
-    })
     await page.addInitScript(monitor)
-    await page.goto(url + (babylon ? '/babylon/index.html?compare' : '/index.html'))
-    if (babylon) await page.locator('#loading').waitFor({ state: 'detached' })
-    else {
-      await page.locator('#btn-new').click()
-      await page.waitForFunction(() => window.rancher?.running)
-      await page.addStyleTag({ content: '#panel,#banner,#toasts{display:none!important}' })
-    }
+    await page.goto(url + '/babylon/index.html?compare')
+    await page.locator('#loading').waitFor({ state: 'detached' })
     await page.evaluate(() => testFrames(5))
     results[name + 'Load'] = await page.evaluate(() => {
       const files = performance.getEntriesByType('resource').filter((e) => e.name.endsWith('.js'))
@@ -198,50 +180,22 @@ try {
         lastScriptMs: Math.round(Math.max(...files.map((f) => f.responseEnd))),
       }
     })
-    results[name + 'Load'].vendorBytes = vendorBytes
     console.log(results[name + 'Load'])
-    const shape = await page.evaluate(() => {
-      const b = window.greenleaf,
-        t = window.rancher
-      const f = b ? b.game.forest : t.map
-      const h = b ? b.height : f.heightAt,
-        heights = []
-      for (let i = -104; i <= 104; i += 4) for (let j = -104; j <= 104; j += 4) heights.push(h(i, j))
-      return {
-        heights,
-        colliders: f.colliders,
-        crops: (b ? f.crops : f.forage).map((n) => [n.item, (n.original || n.pos || n).x, (n.original || n.pos || n).z, n.qty]),
-        spawn: b ? [b.game.p.x, b.game.p.z] : [t.map.spawn.x, t.map.spawn.z],
-        capacity: b ? b.game.wild.length : t.wilds.length,
-      }
-    })
-    if (babylon) {
-      assert.deepEqual(shape, baseline)
-      console.log('Map parity passed', shape.heights.length, shape.colliders.length, shape.crops.length, shape.capacity)
-    } else baseline = shape
     await page.evaluate(() => {
-      for (const w of window.greenleaf?.game.wild ?? rancher.wilds) {
+      for (const w of window.greenleaf.game.wild) {
         w.target = null
         w.timer = 200
       }
     })
     for (const view of views) {
       await pose(page, view)
-      await page.screenshot({ path: dir + '/' + view[0] + '-' + (babylon ? 'after' : 'before') + '.png' })
+      await page.screenshot({ path: dir + '/' + view[0] + '-' + 'after.png' })
     }
     await pose(page, views[0])
-    if (!babylon) await page.keyboard.press('Escape')
     for (const preset of ['High', 'Medium', 'Low']) {
       if (preset !== 'High') await page.keyboard.press('g')
-      if (!babylon) {
-        await page.evaluate(() => window.testFrames(4))
-        const wet = await page.evaluate(() =>
-          rancher.scene.children.some((m) => m.isPoints && m.geometry.attributes.position.count === 1200),
-        )
-        assert.equal(wet, false, 'rain should be off')
-      }
       await page.evaluate(() => {
-        for (const w of window.greenleaf?.game.wild ?? rancher.wilds) {
+        for (const w of window.greenleaf.game.wild) {
           w.target = null
           w.timer = 200
         }
@@ -250,9 +204,9 @@ try {
       console.log(name, preset, JSON.stringify(result))
       results[name + preset] = result
       if (preset === 'High' && !quick) {
-        // Rotate once around spawn at the same angular increment on both clients.
+        // Rotate once around spawn at the same angular increment .
         results[name + 'Orbit'] = await page.evaluate(async () => {
-          const cam = window.greenleaf?.game.cam ?? rancher.cam
+          const cam = window.greenleaf.game.cam
           const calls = [],
             triangles = [],
             intervals = []
@@ -285,7 +239,7 @@ try {
         console.log('High orbit', results[name + 'Orbit'])
       }
     }
-    if (babylon) {
+    {
       await page.screenshot({ path: dir + '/low.png' })
       await page.keyboard.press('g')
       await page.evaluate(() => testFrames(16))
@@ -308,7 +262,7 @@ try {
   assert.deepEqual(errors.slice(0, 4), [])
   if (!quick)
     await writeFile(
-      dir + '/measurements.json',
+      dir + '/measurements-babylon.json',
       JSON.stringify({ chromium: browser.version(), results }, null, 2) + '\n',
     )
 } finally {

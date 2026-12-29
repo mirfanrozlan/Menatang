@@ -754,64 +754,6 @@ nav kbd {
 .floater[data-tone='bad'] > div {
   animation: rise 1.7s ease-out both, shake 0.3s 2;
 }
-#joined {
-  --coat: #a4dc4c;
-  position: absolute;
-  left: 50%;
-  bottom: 112px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 11px 26px 11px 13px;
-  border-radius: 60px;
-  color: var(--cream);
-  background: linear-gradient(110deg, #1f4c3ff5, #12302af5);
-  border: 2px solid var(--coat);
-  box-shadow:
-    0 0 26px color-mix(in srgb, var(--coat) 55%, transparent),
-    var(--shade);
-  white-space: nowrap;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateX(-50%) translateY(24px) scale(0.92);
-  transition:
-    opacity 0.3s,
-    transform 0.45s cubic-bezier(0.2, 1.5, 0.4, 1),
-    visibility 0s 0.45s;
-}
-#joined.on {
-  opacity: 1;
-  visibility: visible;
-  transform: translateX(-50%);
-  transition-delay: 0s;
-}
-#joined strong,
-#joined small,
-#joined em {
-  display: block;
-}
-#joined em {
-  font-style: normal;
-  font-size: 12.5px;
-  color: var(--coat);
-}
-#joined strong {
-  font-size: 23px;
-  line-height: 1.15;
-  color: var(--gold);
-}
-#joined b {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 4px;
-  font-size: 14px;
-}
-#joined b svg {
-  width: 16px;
-  height: 16px;
-  color: #ff9fb6;
-}
 /* Keeps the creature in view while choosing a snack */
 dialog.aside {
   margin: auto 22px auto auto;
@@ -1300,4 +1242,103 @@ dialog p {
     bottom: 140px;
     zoom: 0.62;
   }
+}
+
+/* Successful taming. The world remains visible through the native modal. */
+body:has(#welcome[open]) :is(#hud,.wildlife-lab) {display:none}
+#welcome:before {content:"";position:absolute;inset:0;backdrop-filter:blur(5px);mask-image:radial-gradient(ellipse 37% 39% at 34% 51%,transparent 58%,#000 100%);pointer-events:none}
+#welcome:focus {outline:none}
+#welcome {
+  --trim: #ffd982;
+  --panel: linear-gradient(155deg,#325438f5,#163b2cf7 65%,#142e24fa);
+  --frame: inset 0 0 0 2px #986733, inset 0 0 16px #ffdc692b, 0 5px 12px #12271666;
+  --unit: min(1vw,1.78vh);
+  width:100%;height:100%;max-width:none;max-height:none;padding:0;margin:0;
+  border:none;border-radius:0;box-shadow:none;color:var(--cream);
+  background:radial-gradient(ellipse at 39% 45%,transparent 31%,#12311921 64%,#031c19ad);
+  font-size:calc(1.36 * var(--unit));overflow:hidden;
+}
+#welcome::backdrop {background:transparent}
+#welcome svg {width:1.35em;height:1.35em;flex:none;pointer-events:none}
+#welcome button {display:flex;align-items:center;justify-content:center;gap:.55em;border: .15em solid var(--trim); border-radius:3em;background:var(--panel);box-shadow:var(--frame);white-space:nowrap;color:var(--cream)}
+#welcome button svg {color:#ffe197}
+#welcome #skip-welcome {position:absolute;right:2.5%;top:3%;font-size:max(13px,.8em);border-width:1px;padding:.36em .96em;z-index:2}
+#welcome .triumph {position:absolute;left:40%;top:8.6%;transform:translateX(-50%);font: bold 2.52em Georgia,serif;isolation:isolate;white-space:nowrap}
+.triumph h2,.triumph .seal {margin:0;font:inherit;background:linear-gradient(#485028,#253c22 60%,#4e451a);border:.08em solid var(--trim);box-shadow:inset 0 0 12px #faba2a9c,0 0 9px #ffba27,0 4px 7px #37260c88}
+.triumph h2 {position:relative;border-radius:2em;padding:.14em .78em .2em;letter-spacing:-.035em;text-shadow:0 .055em .04em #331e08}
+.triumph .seal {position:absolute;left:50%;top:-1.09em;transform:translateX(-50%);border-radius:50%;width:1.97em;height:1.97em;display:grid;justify-items:center;padding-top:.12em}
+#welcome .seal svg {width:1.03em;height:.88em;filter:drop-shadow(0 0 6px orange)}
+#welcome .sprig {position:absolute;left:-1.3em;bottom:-.26em;width:1.96em;height:2.14em;filter:drop-shadow(0 2px 2px #69441388)}
+#welcome .sprig.right {left:auto;right:-1.3em;transform:scaleX(-1)}
+.triumph:before {content:"";position:absolute;inset:-145% -17%;z-index:-1;background:repeating-conic-gradient(#ffe68e00 0deg 5deg,#ffdb6fbe 6deg,#fff5b345 9deg,transparent 11deg 15deg);mask-image:radial-gradient(ellipse,#000 12%,transparent 68%)}
+.triumph:after {content:"✦";position:absolute;top:-.72em;left:13%;color:#fffacf;text-shadow:0 0 .18em #ffb900,16.5em -.12em #ffef9c,12.4em 2.94em #ffed84,2.3em 2.7em #fff2a4;font-size:.62em}
+#welcome .friend {position:absolute;right:2.7%;top:39%;transform:translateY(-50%);width:calc(32 * var(--unit));padding:.81em;border-radius:2.15em;background:var(--panel);border:.19em solid var(--trim);box-shadow:var(--frame)}
+.friend-head {display:flex;align-items:center;gap:.55em}
+.friend-head img {width:5.15em;height:5.15em;object-fit:contain;border-radius:50%;background:radial-gradient(color-mix(in srgb,var(--coat),transparent 52%),transparent 72%)}
+.friend-head h3 {font:bold 1.8em Georgia,serif;margin:0 0 .29em;text-shadow:0 2px 3px #09291d}
+.badges {display:flex;gap:.55em;font-size:.83em}
+.badges span {color:white;border:2px solid var(--coat);background:color-mix(in srgb,var(--coat) 43%,#112d20);padding:.19em .54em;border-radius:2em;text-shadow:0 1px 3px #242316;white-space:nowrap}
+.badges span:before {content:"✦ ";color:#fff3ba}
+.badges span+span {border-color:var(--rank);background:color-mix(in srgb,var(--rank) 28%,#192031)}
+.friend dl,.friend p {margin:.55em 0 0;border:2px solid #f3d98988;border-radius:1.12em;padding:.28em 1.04em;background:#162f2433}
+.friend dl div {display:grid;grid-template-columns:51% 49%;align-items:center;padding:.38em 0}
+.friend dl div+div {border-top:1px solid #ffecae52}
+.friend dt {display:flex;align-items:center;gap:.58em}
+.friend dt svg {color:#ffe391}
+.friend dd {margin:0;color:white}
+.friend p {padding:.64em 1em 1.1em;line-height:1.4;font-size:.96em}
+#welcome .twig {position:absolute;right:1.3em;bottom:.14em;width:3em;height:3em;transform:scaleX(-1) rotate(-18deg);filter:hue-rotate(34deg)}
+#welcome .naming {position:absolute;bottom:16%;left:50%;transform:translateX(-50%);background:linear-gradient(#ffeac1,#ffd68d);color:#193828;font-weight:800;padding:.25em 1.36em .56em;width:26em;border:.18em solid #fff0b5;box-shadow:var(--frame);border-radius:2.3em;display:grid;grid-template-columns:1fr 2.55em;gap:.3em .6em}
+.naming label {grid-column:1/-1;text-align:center;font-size:1.08em}
+.naming input {border:0;border-radius:3em;text-align:center;min-width:0;background:#85512135;box-shadow:inset 0 2px 4px #74421566,0 1px #fff1c9;font:inherit;color:inherit;padding:.4em}
+.naming input::placeholder {color:#635438}
+#welcome #roll-name {padding:0;aspect-ratio:1}
+#roll-name svg {transform:rotate(-14deg)}
+.decisions {position:absolute;bottom:5.1%;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:2.6vw;font:bold 1.24em Georgia,serif}
+#welcome .decisions button {padding:.56em 1.54em .62em;border-width:.126em}
+#welcome [data-choice=set] {font-size:1.13em;box-shadow:inset 0 0 16px #deb13e99,0 0 8px 2px #ffb900,0 0 21px #ffd352;border-color:#fff594}
+#welcome[open] .triumph {animation:welcome-pop .68s cubic-bezier(.22,1.42,.38,1) both}
+#welcome[open] .friend,#welcome[open] .naming,#welcome[open] .decisions {animation:reveal-friend .42s .48s backwards}
+#welcome.finished * {animation:none!important}
+@keyframes welcome-pop {from{opacity:0;transform:translate(-50%,-65%) scale(.42)}}
+@keyframes reveal-friend {from{opacity:0;translate:0 12px}}
+@media(max-aspect-ratio: 6/5) {
+  #welcome {font-size:clamp(12px,min(3.25vw,1.83vh),21px);overflow:auto}
+  #welcome:before {mask-image:radial-gradient(ellipse 64% 23% at 50% 28%,transparent 58%,#000 100%)}
+  #welcome .triumph {left:50%;top:6%;font-size:5vw}
+  #welcome #skip-welcome {top:.4em;right:.6em}
+  #welcome .friend {top:48%;left:4%;width:92%;transform:none;padding:.58em 1em;display:grid;grid-template-columns:1fr 1fr;gap:.4em}
+  .friend-head {flex-direction:column;gap:.1em;text-align:center;justify-content:center}
+  .friend-head img {width:3.6em;height:3.6em}
+  .friend-head h3 {font-size:1.26em}
+  .badges {font-size:.79em;flex-wrap:wrap;justify-content:center;gap:.25em}
+  .friend dl {margin:0;padding:.25em .55em;font-size:.92em}
+  .friend dl div {display:flex;justify-content:space-between;gap:.5em;flex-wrap:wrap}
+  .friend dt svg,.friend .twig {display:none}
+  .friend p {grid-column:1/-1;margin:0;padding:.35em .65em}
+  @media (max-height:760px) { .friend p {display:none} }
+  #welcome .naming {bottom:19%;width:88%;max-width:30em}
+  .decisions {bottom:2%;display:grid;grid-template-columns:auto auto;gap:.5em;font-size:1em}
+  #welcome .decisions button {padding:.58em .75em}
+  #welcome [data-choice=set] {grid-column:1/-1;grid-row:1}
+}
+
+
+@media (orientation:landscape) and (max-height:520px) {
+  #welcome .friend {width: min(33.5vw,78vh);right:2%;font-size:clamp(10px,2.83vh,14px)}
+  #welcome .friend-head img {width:4.45em;height:4.45em}
+  #welcome .friend dl div {padding:.26em 0}
+  #welcome .friend p {padding:.42em .7em .72em}
+  #welcome .naming {bottom:16.3%;font-size:clamp(10px,2.86vh,14px);padding:.19em 1.3em .46em}
+  #welcome .naming label {font-size:1em}
+  #welcome .naming input {font-size:16px;padding:.16em}
+  #welcome .decisions {bottom:3.6%;font-size:min(1.84vw,3.66vh);gap:2vw}
+  #welcome .decisions button {min-height:39px;padding:.43em 1.12em}
+  #welcome #skip-welcome {padding:.52em 1.06em}
+  #welcome #roll-name {position:relative}
+  #welcome #roll-name:after {content:"";position:absolute;inset:-7px}
+}
+@media (orientation:landscape) and (max-height:360px) {
+  #welcome .friend p {display:none}
+  #welcome .decisions button {min-height:34px}
 }

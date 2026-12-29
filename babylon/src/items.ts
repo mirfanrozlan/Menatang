@@ -81,7 +81,7 @@ export const items: Record<ItemId, Item> = {
     ...food('F002'),
     about: 'A crisp carrot-like root, still smelling of earth.',
     icon: 'carrot',
-    hold: { pose: 'grip', at: [0, 0, 0.12], turn: [0, -1.25, 0.25], scale: 1.25 },
+    hold: { pose: 'grip', at: [0.02, -0.16, 0.04], turn: [0, -0.25, 0.08], scale: 1.25 },
     lure: 0.7,
   },
   apple: {
