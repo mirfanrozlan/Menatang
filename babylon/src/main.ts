@@ -33,8 +33,15 @@ const coats = registry.C001.looks.map((l) => l.value)
 // Each is one awaited step below, so the title screen can draw between them.
 const stages = 6 + coats.length
 
-const mobile = touchDevice()
+let mobile = touchDevice()
 document.body.classList.toggle('touch', mobile)
+// Some phones describe themselves as desktops. A finger on the title screen
+// settles it, before the world and its HUD are built.
+document.getElementById('play')?.addEventListener('pointerdown', (e) => {
+  if (e.pointerType !== 'touch') return
+  mobile = true
+  document.body.classList.add('touch')
+})
 const startingQuality = (): Quality => (mobile ? 'Low' : innerWidth < 900 ? 'Medium' : 'High')
 function fit(engine: Engine, quality: Quality, scale = 1) {
   const dpr = Math.min(

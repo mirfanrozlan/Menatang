@@ -1,6 +1,7 @@
 import { build, context } from 'esbuild'
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
+import { createHash } from 'node:crypto'
 
 export const shared = {
   bundle: true,
@@ -42,5 +43,17 @@ if (fileURLToPath(import.meta.url) === process.argv[1]) {
         ? 'Local wildlife lab · http://127.0.0.1:4181/babylon/dist/lab.html'
         : 'Menatang: http://127.0.0.1:4173/',
     )
-  } else await build(options)
+  } else {
+    await build(options)
+    // Name the script and styles by content, so browsers never mix old and new files.
+    if (!lab) {
+      let page = await readFile('index.html', 'utf8')
+      for (const file of ['dist/game.js', 'style.css']) {
+        const text = (await readFile(file, 'utf8')).replaceAll('\r\n', '\n')
+        const version = createHash('sha256').update(text).digest('hex').slice(0, 10)
+        page = page.replace(new RegExp('"' + file.replace('.', '\\.') + '(\\?v=\\w+)?"'), '"' + file + '?v=' + version + '"')
+      }
+      if (page !== (await readFile('index.html', 'utf8'))) await writeFile('index.html', page)
+    }
+  }
 }

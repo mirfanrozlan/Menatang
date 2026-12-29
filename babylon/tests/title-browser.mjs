@@ -157,7 +157,7 @@ async function checkTitle() {
   }
   {
     // The game script or WebGL may be unavailable.
-    const a = await open({}, (p) => p.route('**/dist/game.js', (r) => r.abort()))
+    const a = await open({}, (p) => p.route('**/dist/game.js*', (r) => r.abort()))
     await a.page.locator('#start-note', { hasText: 'could not be downloaded' }).waitFor()
     await a.context.close()
     const b = await open({}, (p) =>
@@ -187,6 +187,23 @@ async function checkTitle() {
     }),
   )
   console.log('Layouts passed')
+  {
+    // A phone that reports itself as a desktop still gets the touch buttons.
+    const { context, page, errors } = await open({ viewport: { width: 844, height: 390 }, hasTouch: true }, (p) =>
+      p.addInitScript(() => {
+        const real = window.matchMedia.bind(window)
+        window.matchMedia = (q) => real(/coarse|hover/.test(q) ? 'not all' : q)
+      }),
+    )
+    await play(page).waitFor()
+    assert.equal(await page.evaluate(() => document.body.classList.contains('touch')), false)
+    await play(page).tap()
+    await page.locator('#start').waitFor({ state: 'detached' })
+    for (const id of ['stick', 'run', 'jump']) assert.ok(await page.locator('#' + id).isVisible(), id)
+    assert.deepEqual(errors, [])
+    await context.close()
+    console.log('Undetected phone passed')
+  }
   {
     // Landscape only: phones held upright get the rotate prompt on every screen.
     const { context, page, errors } = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
