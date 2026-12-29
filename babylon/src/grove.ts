@@ -3,7 +3,7 @@ import { rng, tau, type Forest } from './layout'
 import type { Lighting } from './light'
 
 // Clustered crowns have a shady interior, rough lobes and curved leaf sprays.
-function crown(m: Model, p: V, r: number, c: number, tip: number, rand: () => number, hero = false) {
+export function crown(m: Model, p: V, r: number, c: number, tip: number, rand: () => number, hero = false) {
   m.bend = 0.62
   m.oval(p, [r, r * 0.73, r * 0.94], shade(c, 0.37), hero ? 13 : 8, hero ? 8 : 5, 0, 0.15, tip)
   const count = hero ? 16 : 7
@@ -26,7 +26,7 @@ function crown(m: Model, p: V, r: number, c: number, tip: number, rand: () => nu
   m.bend = 0
 }
 
-function trunk(m: Model, size: number, lean: number, rand: () => number) {
+export function trunk(m: Model, size: number, lean: number, rand: () => number) {
   // Continuous flutes carry bark color up the curve from the root flare.
   const widths = [0.66, 0.53, 0.36, 0.31, 0.24, 0.12],
     heights = [-0.53, 0.2, 1.1, 2.5, 3.66, 5.4]
@@ -54,7 +54,7 @@ function trunk(m: Model, size: number, lean: number, rand: () => number) {
     m.tube(q, polar([0, 0, 0], a + 0.3, r, -0.21), 0.23 * size, 0.085, 0x632f2d, 6, 0x493131)
   }
 }
-function oak(gold: boolean, seed: number, far = false, narrow = false) {
+export function oak(gold: boolean, seed: number, far = false, narrow = false) {
   const m = new Model(),
     rand = rng(seed)
   const low = gold ? 0xe36820 : seed % 2 ? 0x39865a : 0x277b5e
@@ -108,7 +108,7 @@ function oak(gold: boolean, seed: number, far = false, narrow = false) {
   return m
 }
 
-function pine(seed: number, far = false) {
+export function pine(seed: number, far = false) {
   const rand = rng(seed),
     m = new Model(),
     slim = 0.78 + 0.31 * rand(),

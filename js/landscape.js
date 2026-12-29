@@ -21,7 +21,7 @@ export function landscapeGate(clearInput, signal) {
       #rotate-phone p {margin:12px auto 0;max-width:25ch;color:#e1eed8;font:inherit}
       #rotate-phone strong {display:block;margin-bottom:24px;letter-spacing:.16em;color:#ffe092;text-transform:uppercase;font-size:12px}
     </style>
-    <strong>Creature Rancher</strong>
+    <strong>Menatang</strong>
     <svg viewBox="0 0 120 105" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <rect x="16" y="7" width="44" height="81" rx="9" opacity=".32"/>
       <path d="M73 10Q94 13 99 32M88 26L100 34L106 21"/>

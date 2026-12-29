@@ -4,7 +4,7 @@ import { surface } from './terrain'
 import type { Lighting, Quality } from './light'
 import type { Mesh } from '@babylonjs/core/Meshes/mesh'
 
-function blades() {
+export function blades() {
   const m = new Model()
   for (let i = 0; i < 8; i++) {
     const a = i * 2.4,
@@ -17,7 +17,7 @@ function blades() {
   }
   return m
 }
-function fern() {
+export function fern() {
   const m = new Model()
   m.bend = 0.44
   for (let i = 0; i < 7; i++) {
@@ -42,7 +42,7 @@ function fern() {
   }
   return m
 }
-function flower(c: number) {
+export function flower(c: number) {
   const m = new Model()
   for (let j = 0; j < 3; j++) {
     const p = polar([0, 0, 0], j * 2.4, 0.15 + j * 0.065),
@@ -57,7 +57,7 @@ function flower(c: number) {
   }
   return m
 }
-function shrub(full = false) {
+export function shrub(full = false) {
   const m = new Model()
   for (let j = 0; j < (full ? 6 : 4); j++) {
     const a = j * 2.4,
@@ -71,7 +71,7 @@ function shrub(full = false) {
   }
   return m
 }
-function mushroom() {
+export function mushroom() {
   const m = new Model()
   for (let j = 0; j < 3; j++) {
     const p = polar([0, 0, 0], j * 2.4, j * 0.163),

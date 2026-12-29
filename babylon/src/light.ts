@@ -311,6 +311,7 @@ precision highp float;
 varying vec3 dir;
 uniform vec3 sun;
 uniform float time;
+uniform float crest; // height of the painted peaks
 ${utilities}
 void main(){
   vec3 v=normalize(dir);
@@ -324,10 +325,12 @@ void main(){
   // Paint broken silhouettes at the horizon behind the physical playable rim.
   vec2 az=normalize(v.xz);
   float peaks=.226+.102*field(az*6.)+.046*field(az*18.)+.015*field(az*73.);
+  peaks*=crest;
   float cut=peaks-h;
   vec3 cliff=mix(vec3(.31,.591,.786),vec3(.58,.78,.87),smoothstep(.01,.146,cut));
   c=mix(c,cliff,smoothstep(-.002,0.,cut));
   float ridge=.15+.112*field(az*11.+2.)+.02*field(az*47.);
+  ridge*=crest;
   c=mix(c,vec3(.39,.672,.783),smoothstep(-.002,0.,ridge-h));
   gl_FragColor=vec4(display(c),1.);
 }`
@@ -342,11 +345,13 @@ export class Lighting {
   origin = Vector3.Zero()
   scene: Scene
   fill: HemisphericLight
-  constructor(scene: Scene) {
+  span: number // width of ground the shadow map covers
+  constructor(scene: Scene, { rays = new Vector3(-0.84, -0.94, 0.34), span = 54, crest = 1 } = {}) {
     this.scene = scene
-    this.sun = new DirectionalLight('Afternoon', new Vector3(-0.84, -0.94, 0.34).normalize(), scene)
+    this.span = span
+    this.sun = new DirectionalLight('Afternoon', rays.normalize(), scene)
     this.sun.diffuse = new Color3(1.18, 1.01, 0.76)
-    this.sun.shadowFrustumSize = 54
+    this.sun.shadowFrustumSize = span
     this.sun.shadowMinZ = 1
     this.sun.shadowMaxZ = 125
     this.fill = new HemisphericLight('Skylight', Vector3.Up(), scene)
@@ -364,9 +369,9 @@ export class Lighting {
         void main(){ dir=position; gl_Position=worldViewProjection*vec4(position,1.); }`,
         fragmentSource: sky,
       },
-      { attributes: ['position'], uniforms: ['worldViewProjection', 'sun', 'time', 'night'] },
+      { attributes: ['position'], uniforms: ['worldViewProjection', 'sun', 'time', 'night', 'crest'] },
     )
-    this.sky.setVector3('sun', this.sun.direction.negate())
+    this.sky.setVector3('sun', this.sun.direction.negate()).setFloat('crest', crest)
     this.sky.backFaceCulling = false
     dome.material = this.sky
   }
@@ -462,7 +467,7 @@ export class Lighting {
       const f = this.sun.direction
       const r = Vector3.Cross(Vector3.Up(), f).normalize(),
         u = Vector3.Cross(f, r)
-      const step = 54 / this.shadow.getShadowMap()!.getSize().width
+      const step = this.span / this.shadow.getShadowMap()!.getSize().width
       const snap = (axis: Vector3) => Math.round(Vector3.Dot(p, axis) / step) * step
       this.sun.position.copyFrom(
         r

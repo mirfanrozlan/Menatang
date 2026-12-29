@@ -5,10 +5,15 @@ import type { Animal, Game } from './play'
 const crest = { C001: 1.45, C002: 2.35, C003: 1 }
 const life = 1.5
 
-// A few small, quiet hearts when a creature enjoys something.
-export function hearts(light: Lighting) {
+export function heart() {
   const shape = new Model()
   for (const s of [-1, 1]) shape.oval([s * 0.16, 0, 0], [0.22, 0.4, 0.14], 0xe8285c, 12, 8, -s * 0.62, 0, 0xff6f92)
+  return shape
+}
+
+// A few small, quiet hearts when a creature enjoys something.
+export function hearts(light: Lighting) {
+  const shape = heart()
   const material = light.paint('Hearts', 'MAGIC')
   const pool = Array.from({ length: 4 }, (_, i) => {
     const mesh = shape.mesh('Heart ' + i, material)

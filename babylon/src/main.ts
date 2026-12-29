@@ -18,24 +18,53 @@ import { wares } from './wares'
 import { landmarks } from './landmarks'
 import { Game, type Animal } from './play'
 import { Hud } from './hud'
+import { registry } from './species'
+import { StartScreen } from './startScreen'
+import { titleScene } from './title'
 
 import { connectCollection } from './collection'
 // Only the lab bundle injects a panel implementation.
 declare const __WILDLIFE_LAB__: boolean
 declare const labPanel: typeof import('./lab').labPanel
-function start() {
-  const loopback = ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname)
-  const lab = typeof __WILDLIFE_LAB__ !== 'undefined' && __WILDLIFE_LAB__
-  if (lab && !loopback) throw Error('Local development build only')
-  const compare = loopback && new URLSearchParams(location.search).has('compare')
-  const canvas = document.querySelector<HTMLCanvasElement>('#game')!
-  if (!canvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance', alpha: false }))
-    throw new Error('WebGL 2 is required. Enable hardware acceleration and reload.')
-  const engine = new Engine(canvas, true, { powerPreference: 'high-performance', alpha: false })
+type Mode = { lab: boolean; compare: boolean }
+type Step = (stage?: string) => Promise<void>
+const coats = registry.C001.looks.map((l) => l.value)
+// Each is one awaited step below, so the title screen can draw between them.
+const stages = 6 + coats.length
+
+const startingQuality = (): Quality => (innerWidth < 900 ? 'Medium' : 'High')
+function fit(engine: Engine, quality: Quality) {
+  const dpr = Math.min(
+    devicePixelRatio,
+    quality === 'High' ? 1.6 : quality === 'Medium' ? 1.16 : 1,
+    Math.sqrt((quality === 'High' ? 3000000 : quality === 'Medium' ? 1800000 : 950000) / (innerWidth * innerHeight)),
+  )
+  engine.setHardwareScalingLevel(1 / dpr)
+  engine.resize()
+}
+
+async function world(engine: Engine, canvas: HTMLCanvasElement, mode: Mode, step: Step) {
   const scene = new Scene(engine)
   scene.useRightHandedSystem = true
-  const controller = new AbortController(),
-    signal = controller.signal
+  const controller = new AbortController()
+  try {
+    return await build(engine, canvas, scene, controller, mode, step)
+  } catch (error) {
+    controller.abort()
+    scene.dispose()
+    throw error
+  }
+}
+
+async function build(
+  engine: Engine,
+  canvas: HTMLCanvasElement,
+  scene: Scene,
+  controller: AbortController,
+  { lab, compare }: Mode,
+  step: Step,
+) {
+  const signal = controller.signal
   const counters = new SceneInstrumentation(scene)
   const f = layout(),
     game = new Game(f, {
@@ -59,35 +88,37 @@ function start() {
   camera.maxZ = 300
   camera.fov = Math.PI / 3
   const light = new Lighting(scene)
+  await step()
   const contacts = terrain(light, f)
+  await step()
   const trees = grove(light, f)
+  await step()
   const plants = meadow(light, f, contacts, game.plants)
+  await step('Entering Greenleaf Forest...')
   const updateLandmarks = landmarks(light)
-  const cast = new Cast(light),
-    player = cast.make('tamer'),
+  const cast = new Cast(light, [])
+  await step()
+  for (const name of coats) {
+    cast.dress(name)
+    await step()
+  }
+  const player = cast.make('tamer'),
     guide = cast.make('ranger')
   guide.root.position.set(kai.x, height(kai.x, kai.z), kai.z)
   guide.root.rotation.y = -0.6
   const updateWares = wares(light)
   const updateHearts = hearts(light)
+  await step()
   const signatures=new Signatures(scene)
   game.onAffection=(w,tamed)=>{
     if(!tamed && w.id==='C001')signatures.burst(w.identity.appearance,w,w.identity.scale,false)
   }
   const animals = new Map<Animal, ReturnType<Cast['make']>>()
 
-  let quality: Quality = innerWidth < 900 ? 'Medium' : 'High'
+  let quality = startingQuality()
   function resize() {
-    const dpr = Math.min(
-      devicePixelRatio,
-      quality === 'High' ? 1.6 : quality === 'Medium' ? 1.16 : 1,
-      Math.sqrt(
-        (quality === 'High' ? 3000000 : quality === 'Medium' ? 1800000 : 950000) / (innerWidth * innerHeight),
-      ),
-    )
-    engine.setHardwareScalingLevel(1 / dpr)
     cam.wide = clamp(innerWidth / innerHeight / 1.5, 0.3, 1)
-    engine.resize()
+    fit(engine, quality)
   }
   function graphics(q: Quality) {
     quality = q
@@ -127,21 +158,18 @@ function start() {
     labPanel(game, signal)
   }
   const keys = new Set<string>()
+  let ready = false
   let jump = false,
     drag: number | null = null,
     lastX = 0,
     lastY = 0,
     travel = 0,
     pressed = 0
-  const rotation = landscapeGate(() => {
-    keys.clear()
-    jump = false
-    drag = null
-  }, signal)
+  let rotation: HTMLDialogElement | undefined
   addEventListener(
     'keydown',
     (e) => {
-      if (rotation.open || welcome.active) return
+      if (!ready || rotation?.open || welcome.active) return
       if (e.metaKey || e.altKey || e.ctrlKey) return
       if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault()
       if (e.repeat) return
@@ -274,10 +302,10 @@ function start() {
       if (w === game.petted) actor.delight(t, game.petBlend * (w.mind ? 0.45 : 1))
     }
   }
-  let ready = false,
-    hudDelay = 0
-  function frame() {
-    if (document.hidden || rotation.open) return
+  let hudDelay = 0
+  // `present` is false while the title screen still owns the canvas.
+  function frame(present = true) {
+    if (document.hidden || rotation?.open) return
     const dt = clamp(engine.getDeltaTime() * 0.001, 0.001, 0.05)
     welcome.tick(dt)
     if (ready && !hud.modal.open && !welcome.active) game.update(dt, keys, jump)
@@ -300,6 +328,7 @@ function start() {
     const glow=cast.coats.get('golden')
     glow?.setFloat('welcomeGlow',welcome.active && game.celebration?.w.identity.appearance==='golden'?welcome.intensity:0)
     light.update(game.time+(welcome.active?welcome.elapsed:0), camera.position, p, Number(game.conditions.time === 'night'))
+    if (!present) return
     scene.render()
     if (ready) hud.moments.draw(game, hud.modal.open ? 0 : dt)
     if (!ready && scene.isReady()) {
@@ -325,7 +354,7 @@ function start() {
   }
   function dispose() {
     controller.abort()
-    engine.stopRenderLoop(frame)
+    engine.stopRenderLoop(loop)
     counters.dispose()
     scene.dispose()
     engine.dispose()
@@ -341,11 +370,101 @@ function start() {
   if (compare) {
     Object.assign(window, { greenleaf: { game, scene, engine, graphics, dispose, height } })
   }
-  engine.runRenderLoop(frame)
+  const loop = () => frame()
+  // Share of the world whose shaders are compiled and bound to their meshes.
+  function prepared() {
+    frame(false)
+    if (scene.isReady()) return 1
+    const ready = scene.meshes.filter((m) => m.isReady(true)).length
+    return Math.min(0.99, ready / scene.meshes.length)
+  }
+  function enter() {
+    rotation = landscapeGate(() => {
+      keys.clear()
+      jump = false
+      drag = null
+    }, signal) as HTMLDialogElement
+    engine.runRenderLoop(loop)
+  }
+  return { enter, prepared, dispose, opening: () => (cam.arm = 4.4) }
 }
-try {
-  start()
-} catch (error) {
-  document.getElementById('loading')!.textContent = error instanceof Error ? error.message : 'Unable to start WebGL 2'
+
+function explain(error: unknown) {
   console.error(error)
+  return error instanceof Error && error.message.startsWith('WebGL')
+    ? error.message
+    : 'Something went wrong while loading. Press Play Game to try again.'
 }
+
+async function start() {
+  const query = new URLSearchParams(location.search)
+  const loopback = ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname)
+  const lab = typeof __WILDLIFE_LAB__ !== 'undefined' && __WILDLIFE_LAB__
+  const compare = loopback && query.has('compare')
+  const direct = lab || compare // test builds skip the title
+  const loading = document.getElementById('loading')!
+  const screen = new StartScreen()
+  if (direct) {
+    screen.root.remove()
+    loading.hidden = false
+  }
+  try {
+    if (lab && !loopback) throw Error('Local development build only')
+    const canvas = document.querySelector<HTMLCanvasElement>('#game')!
+    if (!canvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance', alpha: false }))
+      throw new Error('WebGL 2 is required. Enable hardware acceleration and reload.')
+    const engine = new Engine(canvas, true, { powerPreference: 'high-performance', alpha: false })
+    const mode = { lab, compare }
+    if (direct) {
+      ;(await world(engine, canvas, mode, async () => {})).enter()
+      return
+    }
+
+    // Landscape only, from the first screen. The world brings its own prompt.
+    const waiting = new AbortController()
+    const rotation = landscapeGate(() => {}, waiting.signal) as HTMLDialogElement
+    const title = titleScene(engine)
+    const resize = () => fit(engine, startingQuality())
+    title.quality('Medium') // its shadow map covers a small area, so 1024 is ample
+    resize()
+    addEventListener('resize', resize)
+    while (!title.ready()) await screen.frame()
+    const loop = () => {
+      if (!document.hidden && !rotation.open) title.frame(clamp(engine.getDeltaTime() * 0.001, 0.001, 0.05))
+    }
+    engine.runRenderLoop(loop)
+    await screen.frame()
+    screen.open()
+    await screen.pressed()
+
+    const shaders = 8 // weight of shader compilation in the progress bar
+    const images = screen.begin(stages + shaders)
+    const game = await world(engine, canvas, mode, screen.step)
+    let last = 0,
+      moved = performance.now()
+    while (last < 1) {
+      const now = game.prepared()
+      if (now > last) {
+        screen.advance((now - last) * shaders)
+        last = now
+        moved = performance.now()
+      } else if (performance.now() - moved > 60000 && !document.hidden) throw Error('Shaders did not finish compiling')
+      await screen.frame()
+    }
+    await images
+    await screen.cover()
+    removeEventListener('resize', resize)
+    engine.stopRenderLoop(loop)
+    title.dispose()
+    game.opening()
+    waiting.abort()
+    game.enter()
+    for (let i = 0; i < 4; i++) await screen.frame()
+    await screen.reveal()
+  } catch (error) {
+    if (direct) loading.textContent = error instanceof Error ? error.message : 'Unable to start WebGL 2'
+    else screen.fail(explain(error))
+    if (direct) console.error(error)
+  }
+}
+void start()

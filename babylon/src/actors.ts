@@ -193,10 +193,17 @@ export class Cast {
   gazes = new Map<string, ShaderMaterial>() // eyes of the outlined coats
   material: ShaderMaterial
   light: Lighting
-  constructor(light: Lighting) {
+  // Each Leafbun coat takes a while to model. Pass a shorter list to build only
+  // those now, and dress() the others later.
+  constructor(light: Lighting, coats = registry.C001.looks.map((l) => l.value)) {
     this.light = light
     this.material = light.paint('Travelers', 'ACTOR')
-    for(const look of registry.C001.looks){
+    for (const name of coats) this.dress(name)
+  }
+  dress(name: string) {
+    if (this.coats.has(name)) return
+    const light = this.light
+    for(const look of registry.C001.looks.filter((l) => l.value === name)){
       const v=styles[look.value]
       const coat=(name:string,...extra:string[])=>{
       const mat=light.paint(name,'ACTOR','LEAF_COAT',v.finish.toUpperCase(),...extra)
@@ -217,6 +224,7 @@ export class Cast {
   }
   make(id: Pose, identity?: Pick<Identity,'appearance'|'scale'>) {
     const key=id==='C001'?identity?.appearance??'normal':id
+    if (id==='C001') this.dress(key)
     const coat=this.coats.get(key)
     if (!this.templates.has(key)) {
       const parts = id === 'tamer' || id === 'ranger' ? adventurer(id === 'ranger') : animal(id)
@@ -343,6 +351,33 @@ export class Cast {
         pieces[3].rotation.x-=k*(1.62+.18*scale)
         pieces[3].rotation.y=.35*k
         pieces[4].rotation.x*=1-.72*k
+      },
+      // Seated on the ground, leaning back, with both hands on a friend's fur.
+      sit: (time: number) => {
+        const seat = 0.2,
+          lean = -0.1 + 0.012 * Math.sin(time * 1.4),
+          s = Math.sin(lean),
+          c = Math.cos(lean)
+        root.scaling.setAll(1)
+        pieces[0].rotation.set(lean, 0, 0.012 * Math.sin(time * 0.8))
+        pieces[0].position.set(0, seat - c * hip, -s * hip)
+        for (const [i, thigh, shin] of [[1, -1.5, 0.12], [2, -1.92, 0.98]]) {
+          pieces[i].position.y = seat
+          pieces[i].rotation.set(thigh, 0, 0)
+          pieces[i + 4].rotation.x = shin
+        }
+        const stroke = Math.sin(time * 1.9)
+        for (const i of [3, 4]) {
+          pieces[i].position.y = seat + c * (shoulder - hip)
+          pieces[i].position.z = s * (shoulder - hip)
+        }
+        pieces[3].rotation.set(-1.02 + 0.05 * stroke, 0.1, 0)
+        pieces[4].rotation.set(-1.5 + 0.13 * stroke, -0.3 + 0.1 * Math.cos(time * 1.9), 0)
+      },
+      // Close the eyes in contentment, over feel().
+      bliss: (k: number) => {
+        const face = pieces[8]
+        if (face) face.scaling.y = Math.min(face.scaling.y, 1 - 0.88 * k)
       },
       // Layer a mood over pose(). `yaw` is where the player is, relative to it.
       feel: (dt: number, time: number, mood: Mood, yaw: number, speed: number) => {

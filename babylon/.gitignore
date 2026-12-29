@@ -1,2 +1,7 @@
 node_modules/
-dist/
+# The built game is committed so GitHub Pages can serve it from main.
+# Run npm run build and npm run build:gallery before committing a change.
+dist/*
+!dist/game.js
+!dist/gallery.js
+!dist/Babylon-*.md

@@ -63,7 +63,7 @@ const foods=foodMode?signatureFoods.map(id=>factory!.make(id,'Preview '+id)):[]
 const names=signatureFoods.map(id=>id==='F002'?'Wild Carrot':items[id].name)
 if(foodMode){
  document.body.classList.add('food')
- document.title='Food studies | Creature Rancher'
+ document.title='Food studies | Menatang'
  const link=document.querySelector('header a') as HTMLAnchorElement
  link.href='gallery.html';link.textContent='Leafbun studies'
  document.querySelector('header p')!.innerHTML='Drag to rotate &middot; Scroll to zoom &middot; Select a food for a closer look'

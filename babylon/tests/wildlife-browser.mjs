@@ -47,6 +47,8 @@ page.setDefaultTimeout(welcome||foods?60000:7000)
 await page.addInitScript(monitor)
 const go = async (path) => {
   await page.goto(url + path)
+  // The normal page opens on the title. Test pages go straight to the forest.
+  if (path.startsWith('index.html') && !path.includes('compare')) await page.locator('#play:enabled').click()
   await page.locator('#loading').waitFor({ state: 'detached' })
   await page.evaluate(() => testFrames(12))
 }

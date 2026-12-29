@@ -40,7 +40,7 @@ if (fileURLToPath(import.meta.url) === process.argv[1]) {
     console.log(
       lab
         ? 'Local wildlife lab · http://127.0.0.1:4181/babylon/dist/lab.html'
-        : 'Creature Rancher: http://127.0.0.1:4173/',
+        : 'Menatang: http://127.0.0.1:4173/',
     )
   } else await build(options)
 }
