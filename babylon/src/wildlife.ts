@@ -85,6 +85,7 @@ export function candidates(zone: Zone, c: Context, count: (id: Species) => numbe
 }
 export type Event = { type: 'observed' | 'collected'; identity: Identity }
 export type Settings = {
+  resting?: Species[] // never spawn in this world
   random?: () => number
   now?: () => number
   session?: string
@@ -137,7 +138,12 @@ export class Wildlife {
     }
   }
   options(z: Zone) {
-    return candidates(z, this.context(z), (id) => this.game.wild.filter((w) => w.id === id).length)
+    return candidates(z, this.context(z), (id) => this.game.wild.filter((w) => w.id === id).length).filter(
+      (c) => !this.rests(c.value),
+    )
+  }
+  rests(id: Species) {
+    return !!this.settings.resting?.includes(id)
   }
   identity(id: Species, point: XZ, z = zones[0], override: Overrides = {}): Identity {
     const origin = { ...this.context(z), x: point.x, z: point.z }

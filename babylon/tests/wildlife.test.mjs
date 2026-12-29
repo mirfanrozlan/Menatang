@@ -23,6 +23,7 @@ const {
   height,
   zones,
   registry,
+  resting,
   roll,
   appearances,
   candidates,
@@ -403,4 +404,23 @@ test('Celebration saves ownership before a choice, keeps the previous partner an
   reload.select(reload.state.creatures[1])
   assert.deepEqual(reload.partner.identity, original)
   assert.equal(reload.state.creatures.length, 2)
+})
+
+test('Resting species never appear, and the quests end without them', () => {
+  assert.deepEqual(resting, ['C002', 'C003'])
+  const g = new Game(layout(), { random: rng(9), resting })
+  const only = () => assert.deepEqual([...new Set(g.wild.map((w) => w.id))], ['C001'])
+  only()
+  assert.equal(g.wild.length, registry.C001.max)
+  const first = new Set(g.wild)
+  for (let i = 0; i < 700 * 20; i++) g.update(1 / 20, new Set(), false)
+  only()
+  assert.ok(g.wild.some((w) => !first.has(w)), 'Leafbuns are still replaced over time')
+  g.state.story.i = 2
+  assert.equal(g.quest.id, 'Q003')
+  g.state.story.i = 3
+  assert.equal(g.quest, null)
+  assert.equal(g.progress, '')
+  g.state.creatures.push({ id: 'C002' }) // someone who already has a Barkhorn can still ride
+  assert.equal(g.quest.id, 'Q004')
 })

@@ -20,7 +20,7 @@ import { wares } from './wares'
 import { landmarks } from './landmarks'
 import { Game, type Animal } from './play'
 import { Hud } from './hud'
-import { registry } from './species'
+import { registry, resting } from './species'
 import { StartScreen } from './startScreen'
 import { titleScene } from './title'
 
@@ -81,6 +81,7 @@ async function build(
   const f = layout(),
     game = new Game(f, {
       lab,
+      resting: lab || compare ? [] : resting,
       random: lab || compare ? rng(4) : rng(crypto.getRandomValues(new Uint32Array(1))[0]),
       tasteRandom: lab || compare ? undefined : rng(crypto.getRandomValues(new Uint32Array(1))[0]),
       finding: (event) => window.dispatchEvent(new CustomEvent('greenleaf-forage', { detail: event })),

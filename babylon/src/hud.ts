@@ -292,7 +292,7 @@ export class Hud {
         row('F', 'Pet a trusting creature or your partner, with empty hands') +
         row('T', 'Set down one of the held item') +
         row('V · B', 'Observe closely · Befriend') +
-        row('R · Q', 'Ride Barkhorn · Forest Sprint')) +
+        (g.rideable ? row('R · Q', 'Ride Barkhorn · Forest Sprint') : '')) +
         row(this.mobile ? 'Graphics' : 'G · Graphics', this.quality(), 'quality', 'Change') +
         row(this.mobile ? 'Performance' : 'P · Performance', this.stats ? 'Visible' : 'Hidden', 'stats', 'Toggle') +
         '<p>' +
@@ -321,7 +321,7 @@ export class Hud {
           '" max="' +
           objTarget(q.obj) +
           '"></progress>'
-        : '<p>You have completed Ranger Kai’s four forest objectives.</p>'
+        : '<p>You have completed Ranger Kai’s forest objectives.</p>'
       if (s.story.i === 0) html += '<p>Follow the berry sign at the golden oak. Look for red dots on the map.</p>'
       if (panel === 'KeyJ')
         html +=
@@ -399,7 +399,7 @@ export class Hud {
     el('stamina').style.width = (g.riding ? g.energy : g.p.stamina) + '%'
     el('xp').style.width = (p.exp / expToNext(p.level)) * 100 + '%'
     text('questName', g.quest?.name ?? 'Greenleaf Forest')
-    text('objective', objective[s.story.i] ?? 'Forest objectives complete')
+    text('objective', (g.quest && objective[s.story.i]) ?? 'Forest objectives complete')
     text('progress', g.progress)
     el('symbol').setAttribute('href', s.story.i === 0 ? '#berry' : '#paw')
     if (this.mobile && !g.focus) this.watching = false

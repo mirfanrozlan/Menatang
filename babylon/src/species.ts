@@ -156,6 +156,9 @@ export const registry = {
     [normal('C003')],
   ),
 }
+// Left out of the live game for now. Their models, rules and any already
+// befriended ones remain. Remove an entry to bring that creature back.
+export const resting: Species[] = ['C002', 'C003']
 export function appearances(id: Species, c: Context) {
   return registry[id].looks.filter((a) => a.available && eligible(a.when, c) && a.weight > 0)
 }

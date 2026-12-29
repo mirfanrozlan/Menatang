@@ -153,7 +153,11 @@ export class Game {
     return this.state.creatures.find((c) => c.uid === this.state.activeUid)
   }
   get quest() {
-    return this.state.story.i < 4 ? game.currentStory(this.state) : null
+    return this.state.story.i < (this.rideable ? 4 : 3) ? game.currentStory(this.state) : null
+  }
+  // Riding needs a Barkhorn, either in the forest or already befriended.
+  get rideable() {
+    return !this.wildlife.rests('C002') || this.state.creatures.some((c) => c.id === 'C002')
   }
   get progress() {
     const q = this.quest
@@ -174,7 +178,7 @@ export class Game {
       >
       game.grantReward(this.state, reward)
       for (const [id, qty] of Object.entries(gifts ?? {})) this.spill(id, this.store(id, qty), this.p)
-      this.toast(q.name + ' complete' + (q.reward.gear ? ' · Saddle unlocked' : ''))
+      this.toast(q.name + ' complete' + (q.reward.gear && this.rideable ? ' · Saddle unlocked' : ''))
     }
   }
   animal(id: Species, home: XZ, heading: number, timer: number, identity = this.wildlife.identity(id, home)): Animal {
