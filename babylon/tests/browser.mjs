@@ -13,7 +13,7 @@ const server = createServer(async (req, res) => {
     const path = new URL(req.url, 'http://localhost').pathname
     if (
       !/^\/docs\/(?:compare\.(?:css|js)|babylon\/(?:index\.html|[a-z-]+\.png))$/.test(path) &&
-      !/^\/(?:index\.html|babylon\/(?:dist\/game\.js|(?:portraits|food)\/\w+\.png|style\.css|index\.html))$/.test(path)
+      !/^\/(?:index\.html|babylon\/(?:dist\/game\.js|(?:portraits|food|icons)\/\w+\.png|style\.css|index\.html))$/.test(path)
     )
       throw Error()
     const file = await readFile('..' + path)

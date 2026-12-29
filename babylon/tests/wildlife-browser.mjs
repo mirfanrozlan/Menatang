@@ -18,7 +18,7 @@ const server = createServer(async (req, res) => {
   try {
     const path = new URL(req.url, 'http://localhost').pathname
     if(path==="/favicon.ico"){res.writeHead(204);res.end();return}
-    if (!/^\/babylon\/(?:index\.html|gallery\.html|style\.css|(?:portraits|food)\/[A-Za-z0-9]+\.png|dist\/(?:gallery\.js|game\.js|lab\.html|lab\.js))$/.test(path)) throw Error()
+    if (!/^\/babylon\/(?:index\.html|gallery\.html|style\.css|(?:portraits|food|icons)\/[A-Za-z0-9]+\.png|dist\/(?:gallery\.js|game\.js|lab\.html|lab\.js))$/.test(path)) throw Error()
     const data = await readFile('..' + path)
     res.writeHead(200, {
       'Content-Type': path.endsWith('.png')?'image/png':path.endsWith('.js') ? 'text/javascript' : path.endsWith('.css') ? 'text/css' : 'text/html',

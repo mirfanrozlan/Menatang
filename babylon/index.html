@@ -5,7 +5,13 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>Menatang</title>
     <meta name="theme-color" content="#123a26" />
-    <link rel="icon" href="data:," />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Menatang" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icons/192.png" />
+    <link rel="icon" href="icons/192.png" />
     <link rel="stylesheet" href="style.css?v=bf73f7c9e5" />
   </head>
   <body>
@@ -312,7 +318,7 @@
     <div id="loading" role="status" hidden>Growing Greenleaf Forest…</div>
     <script
       type="module"
-      src="dist/game.js?v=64388c5d59"
+      src="dist/game.js?v=c979d73cbb"
       onerror="document.getElementById('start-note').textContent='The game could not be downloaded. Check your connection and refresh the page.'"
     ></script>
   </body>

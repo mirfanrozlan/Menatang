@@ -15,7 +15,7 @@ const server = createServer(async (req, res) => {
   if (path === '/favicon.ico') return res.writeHead(204).end()
   if (path.endsWith('/')) path += 'index.html'
   try {
-    if (!/^\/Menatang\/(?:index\.html|babylon\/(?:index\.html|style\.css|dist\/game\.js|(?:portraits|food)\/\w+\.png))$/.test(path)) throw Error()
+    if (!/^\/Menatang\/(?:index\.html|babylon\/(?:index\.html|style\.css|dist\/game\.js|manifest\.webmanifest|(?:portraits|food|icons)\/\w+\.png))$/.test(path)) throw Error()
     const body = await readFile('..' + path.replace('/Menatang', ''))
     res.writeHead(200, { 'Content-Type': types[path.split('.').pop()] }).end(body)
   } catch {
@@ -74,6 +74,7 @@ async function checkTitle() {
       }).observe(bar, { attributes: true, childList: true, subtree: true, characterData: true })
     })
     await play(page).click()
+    assert.equal(await page.evaluate(() => !!document.fullscreenElement), false, 'desktops stay in the window')
     await page.waitForFunction(() => +document.getElementById('journey').getAttribute('aria-valuenow') >= 40)
     await shot(page, 'loading')
     await page.locator('#start').waitFor({ state: 'detached' })
@@ -214,7 +215,13 @@ async function checkTitle() {
     await shot(page, 'rotate')
     await page.setViewportSize(sideways)
     await prompt.waitFor({ state: 'detached' })
+    await page.evaluate(() => {
+      window.locked = []
+      screen.orientation.lock = async (to) => void window.locked.push(to)
+    })
     await play(page).tap()
+    await page.waitForFunction(() => window.locked.includes('landscape'))
+    assert.ok(await page.evaluate(() => !!document.fullscreenElement), 'Play Game goes full screen on phones')
     await page.setViewportSize(upright) // turned back while loading
     await prompt.waitFor()
     await page.locator('#start').waitFor({ state: 'detached' })

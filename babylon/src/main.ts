@@ -1,4 +1,5 @@
 import { touchControls, touchDevice } from './touch'
+import { keepFullscreen } from './fullscreen'
 import { landscapeGate } from '../../js/landscape.js'
 import { Welcome } from './welcome'
 import { orbit } from './camera'
@@ -42,6 +43,7 @@ document.getElementById('play')?.addEventListener('pointerdown', (e) => {
   mobile = true
   document.body.classList.add('touch')
 })
+keepFullscreen(() => mobile)
 const startingQuality = (): Quality => (mobile ? 'Low' : innerWidth < 900 ? 'Medium' : 'High')
 function fit(engine: Engine, quality: Quality, scale = 1) {
   const dpr = Math.min(
