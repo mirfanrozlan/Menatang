@@ -11,7 +11,6 @@ import {Lighting,type Quality} from './light'
 import {Model} from './geometry'
 import {registry,sizes} from './species'
 import {clamp,rng,tau} from './layout'
-if(!['127.0.0.1','localhost','[::1]'].includes(location.hostname))throw Error('Local preview only')
 const get=(id:string)=>document.getElementById(id) as HTMLInputElement
 const canvas=document.querySelector('canvas')!
 const engine=new Engine(canvas,true,{alpha:true,premultipliedAlpha:true})

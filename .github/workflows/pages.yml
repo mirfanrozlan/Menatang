@@ -1,0 +1,54 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: babylon/package-lock.json
+      - name: Install, test and build
+        working-directory: babylon
+        run: |
+          npm ci
+          npm test
+          npm run build
+          npm run build:gallery
+      # Publish only what the game needs. The wildlife lab stays local.
+      - name: Assemble site
+        run: |
+          mkdir -p _site/babylon
+          cp index.html _site/
+          cp -r babylon/{index.html,gallery.html,style.css,portraits,food,dist} _site/babylon/
+          rm -f _site/babylon/dist/lab.*
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
